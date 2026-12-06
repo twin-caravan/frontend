@@ -3,7 +3,7 @@ export function createCaravanApi({
   origin = "http://127.0.0.1:8080",
   token,
 } = {}) {
-  async function request(path, { body, key } = {}) {
+  async function request(path, { body, key, signal } = {}) {
     const headers = new Headers();
     if (token) headers.set("Authorization", `Bearer ${token}`);
     if (body !== undefined) headers.set("Content-Type", "application/json");
@@ -12,10 +12,14 @@ export function createCaravanApi({
     const response = await fetch(new URL(`/api/v1${path}`, origin), {
       method: body === undefined ? "GET" : "POST",
       headers,
+      signal,
       body: body === undefined ? undefined : JSON.stringify(body),
     });
     if (!response.ok) {
-      const data = await response.json().catch(() => null);
+      const data = await response.json().catch(() => {
+        signal?.throwIfAborted();
+        return null;
+      });
       throw Object.assign(new Error(data?.error?.message ?? "API 요청 실패"), {
         status: response.status,
         code: data?.error?.code,
@@ -25,12 +29,12 @@ export function createCaravanApi({
     return response.json();
   }
 
-  function requestPage(path, { cursor, limit } = {}) {
+  function requestPage(path, { cursor, limit, signal } = {}) {
     const query = new URLSearchParams();
     if (cursor !== undefined && cursor !== null) query.set("cursor", cursor);
     if (limit !== undefined) query.set("limit", limit);
 
-    return request(query.size ? `${path}?${query}` : path);
+    return request(query.size ? `${path}?${query}` : path, { signal });
   }
 
   const listingPath = (id) => `/listings/${encodeURIComponent(id)}`;

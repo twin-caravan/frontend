@@ -13,6 +13,14 @@ await once(server, "listening");
 try {
   const { port } = server.address();
   const api = createCaravanApi({ origin: `http://127.0.0.1:${port}` });
+  const controller = new AbortController();
+  controller.abort();
+  for (const list of [api.listings, api.myListings, api.trades]) {
+    await assert.rejects(list({ signal: controller.signal }), {
+      name: "AbortError",
+    });
+  }
+
   await assert.rejects(api.listings(), {
     status: 502,
     message: "API 요청 실패",
