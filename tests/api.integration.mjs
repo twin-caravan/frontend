@@ -59,7 +59,8 @@ assert.deepEqual(published.seller.tags, tags);
 assert.ok((await fetch(buyer.assetUrl(published.seller.avatarUrl))).ok);
 
 const connection = await buyer.connection(id, connectionRequest);
-assert.ok(connection.connection.trim());
+assert.match(connection.connection, /별 장식/);
+assert.doesNotMatch(connection.connection, /초록색/);
 assert.equal(connection.generationMode, "TEMPLATE");
 assert.equal((await buyer.listing(id)).story.intro, draft.intro);
 
@@ -74,6 +75,11 @@ assert.equal(withdrawn.story, null);
 assert.equal(withdrawn.seller.nickname, "여행자");
 assert.equal(withdrawn.seller.avatarUrl, null);
 assert.deepEqual(withdrawn.seller.tags, []);
+
+const connectionAfterWithdrawal = await buyer.connection(id, connectionRequest);
+assert.equal(connectionAfterWithdrawal.generationMode, "TEMPLATE");
+assert.match(connectionAfterWithdrawal.connection, /초록색/);
+assert.doesNotMatch(connectionAfterWithdrawal.connection, /별 장식/);
 
 const trade = { listingId: id, mode: "EXCHANGE" };
 const key = randomUUID();
