@@ -1,0 +1,60 @@
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+
+import { createCaravanApi } from "../src/caravan-api.mjs";
+
+const guest = createCaravanApi();
+await assert.rejects(guest.inventory(), {
+  status: 401,
+  code: "UNAUTHENTICATED",
+});
+
+async function signIn(userId) {
+  const { accessToken } = await guest.session(userId);
+  return createCaravanApi({ token: accessToken });
+}
+
+const seller = await signIn("u_seller");
+const buyer = await signIn("u_buyer");
+const [outfit] = await seller.outfits();
+assert.ok((await fetch(seller.assetUrl(outfit.imageUrl))).ok);
+const { tags } = await seller.analyze(outfit.assetId);
+const { id, revision } = await seller.register({
+  itemId: "hat",
+  outfitAssetId: outfit.assetId,
+  sellerTags: tags,
+  sellerStory: null,
+  purchasePrice: 300,
+  exchangeCondition: { itemId: "brooch", quantity: 1 },
+});
+await assert.rejects(buyer.listing(id), { status: 403 });
+
+const draft = await seller.draft(id, { expectedRevision: revision });
+await seller.publish(id, {
+  draftId: draft.draftId,
+  expectedRevision: revision,
+  intro: draft.intro,
+  consent: {
+    publishIntro: true,
+    publishAvatar: true,
+    publishSellerStory: false,
+  },
+});
+const published = await buyer.listing(id);
+assert.equal(published.story.intro, draft.intro);
+assert.ok(published.seller.avatarUrl);
+
+const trade = { listingId: id, mode: "EXCHANGE" };
+const key = randomUUID();
+assert.deepEqual(await buyer.trade(trade, key), await buyer.trade(trade, key));
+await assert.rejects(buyer.trade(trade, randomUUID()), {
+  status: 409,
+  code: "LISTING_UNAVAILABLE",
+});
+assert.equal((await buyer.trades()).items.length, 1);
+assert.equal((await buyer.listing(id)).status, "SOLD");
+assert.equal((await buyer.me()).balance, 1000);
+const inventory = await buyer.inventory();
+assert.equal(inventory.find(({ item }) => item.id === "hat").quantity, 1);
+assert.equal(inventory.find(({ item }) => item.id === "brooch").quantity, 1);
+console.log("Frontend client integration passed");
