@@ -6,7 +6,7 @@ backend=$(cd "$frontend/../backend" && pwd)
 tmp=$(mktemp -d)
 
 # Use the backend launcher to own the servers and the isolated demo database.
-bash "$backend/scripts/local.sh" demo >"$tmp/servers.log" 2>&1 &
+FRONTEND_ORIGIN=http://localhost:5173 bash "$backend/scripts/local.sh" demo >"$tmp/servers.log" 2>&1 &
 pid=$!
 cleanup() {
     kill "$pid" 2>/dev/null || true

@@ -23,3 +23,7 @@ await Promise.all([api.me(), api.inventory(), api.listing(items[0].id)]);
 세 저장소를 나란히 클론하고 백엔드 가상환경을 준비하면 프론트에서 `bash tests/run-integration.sh`로 연동을 검사할 수 있습니다. 이 명령은 빈 로컬 포트 8080·8001에서 템플릿 AI와 임시 DB를 사용합니다. PR 검사도 같은 스크립트를 실행합니다. 테스트용 백엔드와 AI 커밋은 워크플로에 기록되어 있습니다.
 
 화면을 벗어날 때 `api.listings({ signal, limit: 10 })`, `api.myListings({ signal })`, `api.trades({ signal })`에 전달한 `signal`의 `AbortController.abort()`를 호출하면 이전 조회를 중단할 수 있습니다. 취소된 조회의 `AbortError`는 화면 오류로 표시할 필요가 없습니다.
+
+상품 상세, 계정 조회, 코디 분석, 상인 멘트 요청도 `{ signal }`을 받습니다. 코디 분석에는 두 번째 인자로, 상인 멘트에는 세 번째 인자로 전달합니다. 화면을 벗어나거나 선택한 상품이 바뀔 때 이전 요청을 취소할 수 있습니다.
+
+백엔드의 기본 허용 프론트 주소는 `http://localhost:5173`과 `http://127.0.0.1:5173`입니다. 다른 주소로 시연할 때는 백엔드 실행 전에 `FRONTEND_ORIGIN`을 브라우저 주소의 origin에 맞춥니다.
