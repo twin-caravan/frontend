@@ -23,13 +23,24 @@ const { id, revision } = await seller.register({
   itemId: "hat",
   outfitAssetId: outfit.assetId,
   sellerTags: tags,
-  sellerStory: null,
+  sellerStory: "공개하지 않는 판매자 메모",
   purchasePrice: 300,
   exchangeCondition: { itemId: "brooch", quantity: 1 },
 });
 await assert.rejects(buyer.listing(id), { status: 403 });
 
-const draft = await seller.draft(id, { expectedRevision: revision });
+const [buyerOutfit] = await buyer.outfits();
+const { tags: buyerTags } = await buyer.analyze(buyerOutfit.assetId);
+const connectionRequest = { buyerTags, request: "내 코디와 어울릴까?" };
+await assert.rejects(buyer.connection(id, connectionRequest), {
+  status: 403,
+  code: "FORBIDDEN",
+});
+
+const draft = await seller.draft(id, {
+  expectedRevision: revision,
+  includeSellerStory: false,
+});
 await seller.publish(id, {
   draftId: draft.draftId,
   expectedRevision: revision,
@@ -42,7 +53,27 @@ await seller.publish(id, {
 });
 const published = await buyer.listing(id);
 assert.equal(published.story.intro, draft.intro);
-assert.ok(published.seller.avatarUrl);
+assert.equal(published.story.sourceType, "OUTFIT_ONLY");
+assert.equal(published.story.sellerStory, null);
+assert.deepEqual(published.seller.tags, tags);
+assert.ok((await fetch(buyer.assetUrl(published.seller.avatarUrl))).ok);
+
+const connection = await buyer.connection(id, connectionRequest);
+assert.ok(connection.connection.trim());
+assert.equal(connection.generationMode, "TEMPLATE");
+assert.equal((await buyer.listing(id)).story.intro, draft.intro);
+
+await assert.rejects(buyer.withdrawStory(id, published.revision), {
+  status: 403,
+  code: "FORBIDDEN",
+});
+await seller.withdrawStory(id, published.revision);
+const withdrawn = await buyer.listing(id);
+assert.equal(withdrawn.status, "ACTIVE");
+assert.equal(withdrawn.story, null);
+assert.equal(withdrawn.seller.nickname, "여행자");
+assert.equal(withdrawn.seller.avatarUrl, null);
+assert.deepEqual(withdrawn.seller.tags, []);
 
 const trade = { listingId: id, mode: "EXCHANGE" };
 const key = randomUUID();
