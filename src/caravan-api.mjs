@@ -3,14 +3,14 @@ export function createCaravanApi({
   origin = "http://127.0.0.1:8080",
   token,
 } = {}) {
-  async function request(path, { body, key, signal } = {}) {
+  async function request(path, { method = "GET", body, key, signal } = {}) {
     const headers = new Headers();
     if (token) headers.set("Authorization", `Bearer ${token}`);
     if (body !== undefined) headers.set("Content-Type", "application/json");
     if (key) headers.set("Idempotency-Key", key);
 
     const response = await fetch(new URL(`/api/v1${path}`, origin), {
-      method: body === undefined ? "GET" : "POST",
+      method,
       headers,
       signal,
       body: body === undefined ? undefined : JSON.stringify(body),
@@ -29,6 +29,10 @@ export function createCaravanApi({
     return response.json();
   }
 
+  function post(path, body, { key, signal } = {}) {
+    return request(path, { method: "POST", body, key, signal });
+  }
+
   function requestPage(path, { cursor, limit, signal } = {}) {
     const query = new URLSearchParams();
     if (cursor !== undefined && cursor !== null) query.set("cursor", cursor);
@@ -40,30 +44,29 @@ export function createCaravanApi({
   const listingPath = (id) => `/listings/${encodeURIComponent(id)}`;
 
   return {
-    session: (userId) => request("/demo/session", { body: { userId } }),
-    me: () => request("/me"),
-    inventory: () => request("/me/inventory"),
-    outfits: () => request("/me/outfits"),
+    session: (userId) => post("/demo/session", { userId }),
+    me: ({ signal } = {}) => request("/me", { signal }),
+    inventory: ({ signal } = {}) => request("/me/inventory", { signal }),
+    outfits: ({ signal } = {}) => request("/me/outfits", { signal }),
     listings: (options) => requestPage("/listings", options),
     myListings: (options) => requestPage("/me/listings", options),
-    catalog: () => request("/items"),
+    catalog: ({ signal } = {}) => request("/items", { signal }),
     trades: (options) => requestPage("/me/trades", options),
-    listing: (id) => request(listingPath(id)),
-    analyze: (assetId) => request("/outfits/analyze", { body: { assetId } }),
-    register: (body) => request("/listings", { body }),
-    draft: (id, body) => request(`${listingPath(id)}/story-drafts`, { body }),
-    publish: (id, body) => request(`${listingPath(id)}/publish`, { body }),
-    connection: (id, body) =>
-      request(`${listingPath(id)}/connection`, { body }),
+    listing: (id, { signal } = {}) => request(listingPath(id), { signal }),
+    analyze: (assetId, options) =>
+      post("/outfits/analyze", { assetId }, options),
+    register: (body) => post("/listings", body),
+    draft: (id, body) => post(`${listingPath(id)}/story-drafts`, body),
+    publish: (id, body) => post(`${listingPath(id)}/publish`, body),
+    connection: (id, body, options) =>
+      post(`${listingPath(id)}/connection`, body, options),
     withdraw: (id, expectedRevision) =>
-      request(`${listingPath(id)}/withdraw`, { body: { expectedRevision } }),
+      post(`${listingPath(id)}/withdraw`, { expectedRevision }),
     withdrawStory: (id, expectedRevision) =>
-      request(`${listingPath(id)}/story/withdraw`, {
-        body: { expectedRevision },
-      }),
+      post(`${listingPath(id)}/story/withdraw`, { expectedRevision }),
     trade: (body, key) => {
       if (!key) throw new TypeError("거래 재시도에 사용할 키가 필요합니다.");
-      return request("/trades", { body, key });
+      return post("/trades", body, { key });
     },
     assetUrl: (path) => (path ? new URL(path, origin).href : null),
   };

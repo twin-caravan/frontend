@@ -4,6 +4,25 @@ import { randomUUID } from "node:crypto";
 import { createCaravanApi } from "../src/caravan-api.mjs";
 
 const guest = createCaravanApi();
+const browserOrigin = "http://localhost:5173";
+const preflight = await fetch(guest.assetUrl("/api/v1/trades"), {
+  method: "OPTIONS",
+  headers: {
+    Origin: browserOrigin,
+    "Access-Control-Request-Method": "POST",
+    "Access-Control-Request-Headers":
+      "authorization, content-type, idempotency-key",
+  },
+});
+assert.ok(preflight.ok);
+assert.equal(
+  preflight.headers.get("Access-Control-Allow-Origin"),
+  browserOrigin,
+);
+assert.match(
+  preflight.headers.get("Access-Control-Allow-Headers"),
+  /Idempotency-Key/i,
+);
 await assert.rejects(guest.inventory(), {
   status: 401,
   code: "UNAUTHENTICATED",
@@ -16,6 +35,8 @@ async function signIn(userId) {
 
 const seller = await signIn("u_seller");
 const buyer = await signIn("u_buyer");
+assert.ok((await buyer.catalog()).some(({ id }) => id === "hat"));
+await assert.rejects(seller.register(), { status: 400, code: "INVALID_JSON" });
 const [outfit] = await seller.outfits();
 assert.ok((await fetch(seller.assetUrl(outfit.imageUrl))).ok);
 const { tags } = await seller.analyze(outfit.assetId);
@@ -151,4 +172,23 @@ for (const list of [buyer.listings, seller.myListings, buyer.trades]) {
     code: "INVALID_PAGINATION",
   });
 }
+const draftToWithdraw = await buyer.register({
+  itemId: "hat",
+  outfitAssetId: buyerOutfit.assetId,
+  sellerTags: buyerTags,
+  sellerStory: null,
+  purchasePrice: 300,
+  exchangeCondition: null,
+});
+const cancelled = await buyer.withdraw(
+  draftToWithdraw.id,
+  draftToWithdraw.revision,
+);
+assert.equal(cancelled.status, "CANCELLED");
+const hatStock = (await buyer.inventory()).find(
+  ({ item }) => item.id === "hat",
+);
+assert.equal(hatStock.quantity, 2);
+assert.equal(hatStock.reservedQuantity, 0);
+
 console.log("Frontend client integration passed");

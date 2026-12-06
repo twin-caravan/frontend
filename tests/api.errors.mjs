@@ -21,6 +21,19 @@ try {
     });
   }
 
+  const options = { signal: controller.signal };
+  for (const request of [
+    () => api.me(options),
+    () => api.inventory(options),
+    () => api.outfits(options),
+    () => api.catalog(options),
+    () => api.listing("sample", options),
+    () => api.analyze("sample", options),
+    () => api.connection("sample", { buyerTags: [], request: "" }, options),
+  ]) {
+    await assert.rejects(request(), { name: "AbortError" });
+  }
+
   await assert.rejects(api.listings(), {
     status: 502,
     message: "API 요청 실패",
