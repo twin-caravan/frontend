@@ -57,4 +57,21 @@ assert.equal((await buyer.me()).balance, 1000);
 const inventory = await buyer.inventory();
 assert.equal(inventory.find(({ item }) => item.id === "hat").quantity, 1);
 assert.equal(inventory.find(({ item }) => item.id === "brooch").quantity, 1);
+
+for (const list of [buyer.listings, seller.myListings, buyer.trades]) {
+  const { items } = await list();
+  const first = await list({ limit: 1 });
+  assert.deepEqual(first.items, items.slice(0, 1));
+
+  const second = await list({ cursor: first.nextCursor ?? "1", limit: 1 });
+  assert.deepEqual(second.items, items.slice(1, 2));
+  await assert.rejects(list({ limit: 0 }), {
+    status: 422,
+    code: "INVALID_PAGINATION",
+  });
+  await assert.rejects(list({ cursor: "invalid" }), {
+    status: 422,
+    code: "INVALID_PAGINATION",
+  });
+}
 console.log("Frontend client integration passed");

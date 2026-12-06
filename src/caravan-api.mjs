@@ -14,15 +14,23 @@ export function createCaravanApi({
       headers,
       body: body === undefined ? undefined : JSON.stringify(body),
     });
-    const data = await response.json();
     if (!response.ok) {
-      throw Object.assign(new Error(data.error?.message ?? "API 요청 실패"), {
+      const data = await response.json().catch(() => null);
+      throw Object.assign(new Error(data?.error?.message ?? "API 요청 실패"), {
         status: response.status,
-        code: data.error?.code,
-        requestId: data.error?.requestId,
+        code: data?.error?.code,
+        requestId: data?.error?.requestId,
       });
     }
-    return data;
+    return response.json();
+  }
+
+  function requestPage(path, { cursor, limit } = {}) {
+    const query = new URLSearchParams();
+    if (cursor !== undefined && cursor !== null) query.set("cursor", cursor);
+    if (limit !== undefined) query.set("limit", limit);
+
+    return request(query.size ? `${path}?${query}` : path);
   }
 
   const listingPath = (id) => `/listings/${encodeURIComponent(id)}`;
@@ -32,10 +40,10 @@ export function createCaravanApi({
     me: () => request("/me"),
     inventory: () => request("/me/inventory"),
     outfits: () => request("/me/outfits"),
-    listings: () => request("/listings"),
-    myListings: () => request("/me/listings"),
+    listings: (options) => requestPage("/listings", options),
+    myListings: (options) => requestPage("/me/listings", options),
     catalog: () => request("/items"),
-    trades: () => request("/me/trades"),
+    trades: (options) => requestPage("/me/trades", options),
     listing: (id) => request(listingPath(id)),
     analyze: (assetId) => request("/outfits/analyze", { body: { assetId } }),
     register: (body) => request("/listings", { body }),

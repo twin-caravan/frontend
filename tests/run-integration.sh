@@ -35,6 +35,7 @@ for attempt in {1..30}; do
     if curl -fs http://127.0.0.1:8001/health >/dev/null &&
        curl -fs http://127.0.0.1:8080/health >/dev/null; then
         node "$frontend/tests/api.integration.mjs"
+        node "$frontend/tests/api.errors.mjs"
         exit
     fi
     sleep 0.25
