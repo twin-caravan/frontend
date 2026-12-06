@@ -58,6 +58,46 @@ const inventory = await buyer.inventory();
 assert.equal(inventory.find(({ item }) => item.id === "hat").quantity, 1);
 assert.equal(inventory.find(({ item }) => item.id === "brooch").quantity, 1);
 
+const { items: availableListings } = await buyer.listings();
+const purchaseListing = availableListings.find(
+  ({ purchasePrice }) => purchasePrice !== null,
+);
+assert.ok(purchaseListing);
+const buyerBeforePurchase = await buyer.me();
+const sellerBeforePurchase = await seller.me();
+
+const purchase = { listingId: purchaseListing.id, mode: "PURCHASE" };
+const purchaseKey = randomUUID();
+const receipt = await buyer.trade(purchase, purchaseKey);
+assert.equal(receipt.mode, "PURCHASE");
+assert.equal(receipt.status, "COMPLETED");
+assert.equal(receipt.paidCoins, purchaseListing.purchasePrice);
+assert.deepEqual(receipt.sentItems, []);
+assert.deepEqual(await buyer.trade(purchase, purchaseKey), receipt);
+assert.equal((await buyer.listing(purchaseListing.id)).status, "SOLD");
+
+const [buyerAfterPurchase, sellerAfterPurchase, purchasedInventory, history] =
+  await Promise.all([
+    buyer.me(),
+    seller.me(),
+    buyer.inventory(),
+    buyer.trades(),
+  ]);
+assert.equal(
+  buyerAfterPurchase.balance,
+  buyerBeforePurchase.balance - receipt.paidCoins,
+);
+assert.equal(
+  sellerAfterPurchase.balance,
+  sellerBeforePurchase.balance + receipt.paidCoins,
+);
+assert.equal(receipt.receivedItemId, "hat");
+assert.equal(
+  purchasedInventory.find(({ item }) => item.id === "hat").quantity,
+  2,
+);
+assert.equal(history.items.filter(({ id }) => id === receipt.id).length, 1);
+
 for (const list of [buyer.listings, seller.myListings, buyer.trades]) {
   const { items } = await list();
   const first = await list({ limit: 1 });
