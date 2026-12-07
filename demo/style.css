@@ -1,0 +1,59 @@
+:root {
+  font-family: system-ui, sans-serif;
+  color: #43285d;
+  background: #eee4f7;
+}
+body {
+  margin: 0;
+  padding: 1rem;
+}
+main {
+  max-width: 30rem;
+  margin: auto;
+  background: #fffcff;
+  padding: 1.25rem;
+  border-radius: 1.5rem;
+  box-shadow: 0 0.4rem 1.5rem #45236a20;
+}
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+h1 {
+  font-size: 1.4rem;
+}
+button {
+  margin: 0.25rem 0.25rem 0.25rem 0;
+  padding: 0.65rem 0.9rem;
+  border: 0;
+  border-radius: 0.85rem;
+  background: #7046a4;
+  color: white;
+  font: inherit;
+  cursor: pointer;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+#item-image {
+  display: block;
+  width: min(100%, 14rem);
+  margin: auto;
+}
+figure {
+  margin: 1rem 0;
+  padding: 0.75rem;
+  border-radius: 1rem;
+  background: #f1e8fa;
+}
+#avatar {
+  width: 7rem;
+  border-radius: 0.75rem;
+}
+#confirm {
+  margin-top: 1rem;
+  border-top: 1px solid #e5d5ef;
+}
