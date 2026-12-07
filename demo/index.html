@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>떠돌이 상인 · 로컬 데모</title>
+    <link rel="stylesheet" href="./style.css" />
+    <script type="module" src="./app.mjs"></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>떠돌이 상인</h1>
+        <output id="balance"></output>
+      </header>
+      <p id="status" role="status">상인의 가방을 여는 중…</p>
+      <button id="reload" hidden>다시 연결</button>
+      <section id="bag" hidden>
+        <h2>상인의 가방</h2>
+        <div id="items"></div>
+      </section>
+      <section id="detail" hidden>
+        <button id="back">← 가방으로</button>
+        <h2 id="item-name"></h2>
+        <img id="item-image" alt="" />
+        <p id="intro"></p>
+        <figure id="seller" hidden>
+          <img id="avatar" alt="이전 주인의 아바타" />
+          <figcaption id="seller-caption"></figcaption>
+        </figure>
+        <p id="connection" aria-live="polite"></p>
+        <button id="exchange">교환</button>
+        <button id="purchase">모의 구매</button>
+        <form id="confirm" hidden>
+          <p id="terms"></p>
+          <button type="submit" id="commit">거래 확정</button>
+        </form>
+      </section>
+      <section id="receipt" hidden>
+        <h2>거래 완료</h2>
+        <p id="received"></p>
+        <button id="continue">가방으로 돌아가기</button>
+      </section>
+    </main>
+  </body>
+</html>
