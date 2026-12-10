@@ -2,9 +2,9 @@ import { useEffect, useState } from "react";
 
 import type { CaravanApi, InventoryEntry } from "../types/marketplace";
 
-type Props = { api: CaravanApi | null; apiOrigin: string; sessionError: string | null; selectedItemId: string | null; onRetrySession: () => void; onSelectItem: (entry: InventoryEntry | null) => void };
+type Props = { api: CaravanApi | null; apiOrigin: string; sessionError: string | null; selectedItemId: string | null; onRetrySession: () => void; onSelectItem: (entry: InventoryEntry | null) => void; onStartRegistration: () => void };
 
-export function WardrobeScreen({ api, apiOrigin, sessionError, selectedItemId, onRetrySession, onSelectItem }: Props) {
+export function WardrobeScreen({ api, apiOrigin, sessionError, selectedItemId, onRetrySession, onSelectItem, onStartRegistration }: Props) {
   const [inventory, setInventory] = useState<InventoryEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -49,7 +49,7 @@ export function WardrobeScreen({ api, apiOrigin, sessionError, selectedItemId, o
       )}
       {api && !loading && !error && inventory.length > 0 && (
         <div className="wardrobe-actions">
-          <button className="wardrobe-cta wardrobe-register" type="button" disabled title="상품 등록 플로우에서 연결 예정">중복 아이템에 취향 담기</button>
+          <button className="wardrobe-cta wardrobe-register" type="button" onClick={onStartRegistration}>중복 아이템에 취향 담기</button>
           <button className="wardrobe-cta wardrobe-history" type="button" disabled title="거래 내역 플로우에서 연결 예정">거래 내역</button>
         </div>
       )}
