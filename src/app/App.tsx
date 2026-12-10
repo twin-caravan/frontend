@@ -9,6 +9,7 @@ import { ItemDetailScreen } from "../screens/ItemDetailScreen";
 import { MerchantBagScreen } from "../screens/MerchantBagScreen";
 import { MerchantHomeScreen } from "../screens/MerchantHomeScreen";
 import { ListingRegistrationScreen, type RegistrationResult } from "../screens/ListingRegistrationScreen";
+import { ListingManagementScreen } from "../screens/ListingManagementScreen";
 import { StoryPublishingScreen } from "../screens/StoryPublishingScreen";
 import { TradeCompleteScreen } from "../screens/TradeCompleteScreen";
 import { TradeConfirmScreen, type TradeCompletion } from "../screens/TradeConfirmScreen";
@@ -81,6 +82,7 @@ export function App() {
       registration: "wardrobe",
       "story-publishing": "registration",
       "activity-history": "wardrobe",
+      "listing-management": "activity-history",
     };
     const target = previous[screen];
     if (target) setScreen(target);
@@ -97,6 +99,7 @@ export function App() {
     registration: "물건에 취향 담기",
     "story-publishing": "소개와 공개",
     "activity-history": "거래·등록 내역",
+    "listing-management": "등록 관리",
   };
 
   return (
@@ -151,7 +154,10 @@ export function App() {
           <StoryPublishingScreen api={api} registration={registrationResult} onPublished={(listing) => { setRegistrationResult((current) => current ? { ...current, listing } : current); }} />
         )}
         {screen === "activity-history" && api && (
-          <ActivityHistoryScreen api={api} apiOrigin={API_ORIGIN} onSelectListing={setSelectedManagedListing} onReturnMerchant={() => setScreen("merchant")} />
+          <ActivityHistoryScreen api={api} apiOrigin={API_ORIGIN} onSelectListing={(listing) => { setSelectedManagedListing(listing); setScreen("listing-management"); }} onReturnMerchant={() => setScreen("merchant")} />
+        )}
+        {screen === "listing-management" && api && selectedManagedListing && (
+          <ListingManagementScreen api={api} apiOrigin={API_ORIGIN} initialListing={selectedManagedListing} onChange={setSelectedManagedListing} onReturn={() => setScreen("activity-history")} />
         )}
       </main>
       <BottomNav current={screen} onNavigate={setScreen} />

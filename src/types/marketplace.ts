@@ -116,6 +116,8 @@ export type CaravanApi = {
   register: (body: CreateListingRequest) => Promise<Listing>;
   draft: (id: string, body: { expectedRevision: number; includeSellerStory: boolean }) => Promise<StoryDraft>;
   publish: (id: string, body: PublishListingRequest) => Promise<Listing>;
+  withdraw: (id: string, expectedRevision: number) => Promise<Listing>;
+  withdrawStory: (id: string, expectedRevision: number) => Promise<Listing>;
   assetUrl: (path: string | null) => string | null;
 };
 
