@@ -1,1 +1,1 @@
-export type Screen = "merchant" | "bag" | "detail" | "trade" | "complete";
+export type Screen = "merchant" | "bag" | "detail" | "connection" | "trade" | "complete";

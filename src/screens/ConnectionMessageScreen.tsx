@@ -1,0 +1,199 @@
+import { useEffect, useState } from "react";
+
+import { Tag } from "../components/Tag";
+import type {
+  CaravanApi,
+  ConnectionResponse,
+  Listing,
+  Outfit,
+  OutfitAnalysis,
+} from "../types/marketplace";
+
+type ConnectionMessageScreenProps = {
+  api: CaravanApi;
+  apiOrigin: string;
+  listing: Listing;
+  onContinue: () => void;
+};
+
+export function ConnectionMessageScreen({ api, apiOrigin, listing, onContinue }: ConnectionMessageScreenProps) {
+  const [outfits, setOutfits] = useState<Outfit[]>([]);
+  const [selectedAssetId, setSelectedAssetId] = useState<string | null>(null);
+  const [outfitsLoading, setOutfitsLoading] = useState(true);
+  const [outfitsError, setOutfitsError] = useState<string | null>(null);
+  const [outfitsReloadKey, setOutfitsReloadKey] = useState(0);
+  const [analysis, setAnalysis] = useState<OutfitAnalysis | null>(null);
+  const [connection, setConnection] = useState<ConnectionResponse | null>(null);
+  const [connecting, setConnecting] = useState(false);
+  const [connectionError, setConnectionError] = useState<string | null>(null);
+  const [connectionReloadKey, setConnectionReloadKey] = useState(0);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setOutfitsLoading(true);
+    setOutfitsError(null);
+    api
+      .outfits({ signal: controller.signal })
+      .then((items) => {
+        setOutfits(items);
+        setSelectedAssetId((current) => current && items.some((item) => item.assetId === current)
+          ? current
+          : items[0]?.assetId ?? null);
+      })
+      .catch((reason: unknown) => {
+        if (isAbortError(reason)) return;
+        setOutfitsError(messageOf(reason, "코디를 불러오지 못했어요."));
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setOutfitsLoading(false);
+      });
+    return () => controller.abort();
+  }, [api, outfitsReloadKey]);
+
+  useEffect(() => {
+    if (!selectedAssetId) {
+      setAnalysis(null);
+      setConnection(null);
+      return;
+    }
+
+    const controller = new AbortController();
+    setAnalysis(null);
+    setConnection(null);
+    setConnectionError(null);
+    setConnecting(true);
+
+    api
+      .analyze(selectedAssetId, { signal: controller.signal })
+      .then((result) => {
+        if (controller.signal.aborted) return null;
+        setAnalysis(result);
+        return api.connection(
+          listing.id,
+          { buyerTags: result.tags, request: "내 코디와 이 물건이 어떻게 어울릴까?" },
+          { signal: controller.signal },
+        );
+      })
+      .then((result) => {
+        if (result) setConnection(result);
+      })
+      .catch((reason: unknown) => {
+        if (isAbortError(reason)) return;
+        setConnectionError(messageOf(reason, "취향 연결 멘트를 만들지 못했어요."));
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setConnecting(false);
+      });
+
+    return () => controller.abort();
+  }, [api, listing.id, selectedAssetId, connectionReloadKey]);
+
+  return (
+    <section className="screen connection-screen">
+      <div className="surface-card connection-heading">
+        <p className="eyebrow">✦ 루미 &amp; 로아의 취향 연결</p>
+        <h1>네 코디와 이어볼게</h1>
+        <p>지금 입고 있는 분위기와 이 물건이 어떻게 어울리는지 살펴보자.</p>
+      </div>
+
+      {outfitsLoading && <ConnectionStatus title="코디를 불러오는 중이에요" busy />}
+      {outfitsError && (
+        <ConnectionStatus
+          title="코디를 불러오지 못했어요"
+          description={outfitsError}
+          onRetry={() => setOutfitsReloadKey((key) => key + 1)}
+        />
+      )}
+      {!outfitsLoading && !outfitsError && outfits.length === 0 && (
+        <ConnectionStatus
+          title="연결할 코디가 없어요"
+          description="코디를 등록하면 루미와 로아가 어울리는 점을 찾아줄게요."
+        />
+      )}
+
+      {outfits.length > 0 && (
+        <div className="surface-card">
+          <h2>내 코디 선택</h2>
+          <div className="outfit-picker" role="radiogroup" aria-label="분석할 코디">
+            {outfits.map((outfit) => {
+              const selected = selectedAssetId === outfit.assetId;
+              return (
+                <button
+                  className={`outfit-option${selected ? " selected" : ""}`}
+                  type="button"
+                  role="radio"
+                  aria-checked={selected}
+                  key={outfit.assetId}
+                  onClick={() => setSelectedAssetId(outfit.assetId)}
+                >
+                  <img src={new URL(outfit.imageUrl, apiOrigin).href} alt="구매자의 코디" />
+                  <span>{selected ? "선택됨" : "이 코디 선택"}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {connecting && (
+        <ConnectionStatus
+          title={analysis ? "어울리는 이야기를 만드는 중이에요" : "코디의 분위기를 살펴보는 중이에요"}
+          description="루미와 로아가 취향의 연결점을 찾고 있어요."
+          busy
+        />
+      )}
+
+      {connectionError && (
+        <ConnectionStatus
+          title="연결 멘트를 가져오지 못했어요"
+          description={connectionError}
+          onRetry={() => setConnectionReloadKey((key) => key + 1)}
+        />
+      )}
+
+      {analysis && connection && !connecting && !connectionError && (
+        <article className="surface-card connection-result">
+          <div className="connection-item">
+            {listing.item.imageUrl && <img src={new URL(listing.item.imageUrl, apiOrigin).href} alt="" />}
+            <div><small>함께 볼 물건</small><strong>{listing.item.name}</strong></div>
+          </div>
+          <div className="tag-row">
+            {analysis.tags.map((tag) => <Tag key={tag}>{tag}</Tag>)}
+          </div>
+          <blockquote>“{connection.connection}”</blockquote>
+          {connection.generationMode === "TEMPLATE" && (
+            <small className="fallback-notice">현재는 준비된 안내 멘트로 보여드리고 있어요.</small>
+          )}
+        </article>
+      )}
+
+      <button
+        className="primary-button"
+        type="button"
+        onClick={onContinue}
+        disabled={!connection && (outfitsLoading || Boolean(outfitsError) || outfits.length > 0)}
+      >
+        {outfits.length === 0 && !outfitsLoading && !outfitsError ? "연결 멘트 없이 계속" : "거래 방식 선택하기"}
+      </button>
+    </section>
+  );
+}
+
+function ConnectionStatus({ title, description, busy = false, onRetry }: { title: string; description?: string; busy?: boolean; onRetry?: () => void }) {
+  return (
+    <div className="surface-card status-card" role={onRetry ? "alert" : "status"} aria-live="polite">
+      {busy && <span className="spinner" aria-hidden="true" />}
+      <h2>{title}</h2>
+      {description && <p>{description}</p>}
+      {onRetry && <button className="secondary-button" type="button" onClick={onRetry}>다시 시도</button>}
+    </div>
+  );
+}
+
+function isAbortError(reason: unknown) {
+  return reason instanceof DOMException && reason.name === "AbortError";
+}
+
+function messageOf(reason: unknown, fallback: string) {
+  return reason instanceof Error ? reason.message : fallback;
+}
