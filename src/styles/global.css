@@ -32,7 +32,10 @@ button {
 }
 .app-content {
 	flex: 1;
+	min-height: 0;
 }
+.app-shell.wardrobe-layout { height: min(936px, calc(100dvh - 40px)); min-height: 0; }
+.wardrobe-layout .app-content { overflow: hidden; }
 .app-header {
 	position: sticky;
 	top: 0;
@@ -206,6 +209,7 @@ button {
 .bottom-nav button:disabled {
 	opacity: 0.45;
 }
+.bottom-nav button.active { color: #8f4ed2; font-weight: 800; }
 .eyebrow {
 	color: #8f4ed2;
 	font-weight: 700;
@@ -424,6 +428,22 @@ button {
 }
 .trade-back { color: white; background: linear-gradient(135deg, #bc83e7, #9857d6); border: 0; font-weight: 800; }
 .trade-demo-notice { display: block; padding: 0 3px; color: #a080ad; line-height: 1.5; }
+.wardrobe-heading h1 { margin: 0 0 12px; font-size: 1.2rem; }
+.wardrobe-heading p:last-child { margin-bottom: 0; color: #745b80; line-height: 1.6; }
+.wardrobe-screen { height: 100%; grid-template-rows: auto minmax(0, 1fr) auto; overflow: hidden; }
+.wardrobe-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; min-height: 0; padding: 2px 4px 8px 2px; overflow-y: auto; align-content: start; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #c89ee4 transparent; }
+.wardrobe-card { position: relative; display: grid; gap: 6px; min-width: 0; padding: 11px 11px 14px; text-align: center; border: 2px solid transparent; border-radius: 20px; background: #fffaff; color: inherit; box-shadow: 0 6px 20px rgb(102 60 130 / 12%); cursor: pointer; }
+.wardrobe-card.selected { border-color: #a763d6; box-shadow: 0 8px 22px rgb(126 71 158 / 20%); }
+.wardrobe-card:disabled { cursor: not-allowed; opacity: .72; }
+.wardrobe-image { display: grid; width: 100%; aspect-ratio: 1 / 1; place-items: center; border-radius: 15px; background: radial-gradient(circle, #fff, #ecdcf7); font-size: 2.5rem; }
+.wardrobe-image img { width: 82%; height: 82%; object-fit: contain; }
+.wardrobe-card > small { color: #9b7aa8; }
+.wardrobe-check { position: absolute; top: 9px; right: 9px; display: grid; width: 25px; height: 25px; place-items: center; border-radius: 50%; background: #9d5bd2; color: white; font-weight: 800; }
+.wardrobe-actions { display: grid; gap: 10px; padding-top: 2px; background: linear-gradient(180deg, rgba(238,219,250,0), #ead5fa 14px); }
+.wardrobe-cta { width: 100%; padding: 15px 18px; border: 2px solid rgba(255,255,255,.8); border-radius: 999px; color: white; font-weight: 800; box-shadow: 0 6px 16px rgb(90 52 116 / 14%); }
+.wardrobe-cta:disabled { opacity: 1; cursor: default; }
+.wardrobe-register { background: linear-gradient(135deg, #b878e4, #9957d4); }
+.wardrobe-history { background: linear-gradient(135deg, #79d9ae, #59c595); }
 .trade-confirm-card + .previous-owner-card { margin-top: -2px; }
 .agreement { margin: 2px 0; color: #64486e; font-size: .9rem; }
 .primary-button:disabled { color: white; background: #b8dfd2; opacity: 1; }
