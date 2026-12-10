@@ -1,14 +1,32 @@
+import type { Listing } from '../types/marketplace';
+
 type ItemCardProps = {
-  onSelect: () => void;
+	apiOrigin: string;
+	listing: Listing;
+	onSelect: () => void;
 };
 
-export function ItemCard({ onSelect }: ItemCardProps) {
-  return (
-    <button className="item-card" type="button" onClick={onSelect}>
-      <div className="item-placeholder">👒</div>
-      <strong>별빛 리본 모자</strong>
-      <span>300 데모 재화</span>
-      <small>여행자의 취향</small>
-    </button>
-  );
+export function ItemCard({ apiOrigin, listing, onSelect }: ItemCardProps) {
+	const imageUrl = listing.item.imageUrl
+		? new URL(listing.item.imageUrl, apiOrigin).href
+		: null;
+
+	return (
+		<button className="item-card" type="button" onClick={onSelect}>
+			<div className="item-placeholder">
+				{imageUrl ? (
+					<img src={imageUrl} alt="" />
+				) : (
+					<span aria-hidden="true">🎁</span>
+				)}
+			</div>
+			<strong>{listing.item.name}</strong>
+			<span>
+				{listing.purchasePrice !== null
+					? `${listing.purchasePrice.toLocaleString('ko-KR')} 데모 재화`
+					: '교환 상품'}
+			</span>
+			<small>{listing.seller.nickname}의 취향</small>
+		</button>
+	);
 }
