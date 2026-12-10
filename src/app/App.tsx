@@ -8,8 +8,8 @@ import { ItemDetailScreen } from "../screens/ItemDetailScreen";
 import { MerchantBagScreen } from "../screens/MerchantBagScreen";
 import { MerchantHomeScreen } from "../screens/MerchantHomeScreen";
 import { TradeCompleteScreen } from "../screens/TradeCompleteScreen";
-import { TradeConfirmScreen } from "../screens/TradeConfirmScreen";
-import type { CaravanApi, Listing } from "../types/marketplace";
+import { TradeConfirmScreen, type TradeCompletion } from "../screens/TradeConfirmScreen";
+import type { CaravanApi, Listing, TradeMode, User } from "../types/marketplace";
 import type { Screen } from "../types/navigation";
 
 const API_ORIGIN = import.meta.env.VITE_API_ORIGIN ?? "http://127.0.0.1:8080";
@@ -22,6 +22,9 @@ export function App() {
   const [api, setApi] = useState<CaravanApi | null>(null);
   const [sessionError, setSessionError] = useState<string | null>(null);
   const [selectedListing, setSelectedListing] = useState<Listing | null>(null);
+  const [user, setUser] = useState<User | null>(null);
+  const [completedTrade, setCompletedTrade] = useState<TradeCompletion | null>(null);
+  const [tradeMode, setTradeMode] = useState<TradeMode>("PURCHASE");
   const [sessionKey, setSessionKey] = useState(0);
 
   useEffect(() => {
@@ -32,7 +35,9 @@ export function App() {
       .session("u_buyer", { signal: controller.signal })
       .then(({ accessToken }: { accessToken: string }) => {
         if (!controller.signal.aborted) {
-          setApi(makeApi({ origin: API_ORIGIN, token: accessToken }));
+          const nextApi = makeApi({ origin: API_ORIGIN, token: accessToken });
+          setApi(nextApi);
+          nextApi.me().then(setUser).catch(() => undefined);
         }
       })
       .catch((reason: unknown) => {
@@ -45,14 +50,25 @@ export function App() {
   const retrySession = useCallback(() => setSessionKey((key) => key + 1), []);
   const openDetail = (listing: Listing) => {
     setSelectedListing(listing);
+    setCompletedTrade(null);
     setScreen("detail");
+  };
+  const finishTrade = (result: TradeCompletion) => {
+    setCompletedTrade(result);
+    setSelectedListing(result.listing);
+    setUser(result.user);
+    setScreen("complete");
+  };
+  const openTrade = (mode: TradeMode) => {
+    setTradeMode(mode);
+    setScreen("trade");
   };
   const goBack = () => {
     const previous: Partial<Record<Screen, Screen>> = {
       bag: "merchant",
       detail: "bag",
       connection: "detail",
-      trade: "connection",
+      trade: "detail",
       complete: "bag",
     };
     const target = previous[screen];
@@ -70,7 +86,7 @@ export function App() {
 
   return (
     <div className="app-shell">
-      <AppHeader title={titles[screen]} balance={1000} onBack={screen === "merchant" ? undefined : goBack} />
+      <AppHeader title={titles[screen]} balance={user?.balance ?? 0} onBack={screen === "merchant" ? undefined : goBack} />
       <main className="app-content">
         {screen === "merchant" && <MerchantHomeScreen onOpenBag={() => setScreen("bag")} />}
         {screen === "bag" && (
@@ -88,7 +104,7 @@ export function App() {
             apiOrigin={API_ORIGIN}
             listingId={selectedListing.id}
             initialListing={selectedListing}
-            onTrade={() => setScreen("connection")}
+            onTrade={openTrade}
           />
         )}
         {screen === "connection" && api && selectedListing && (
@@ -96,11 +112,20 @@ export function App() {
             api={api}
             apiOrigin={API_ORIGIN}
             listing={selectedListing}
-            onContinue={() => setScreen("trade")}
+            onContinue={() => openTrade("PURCHASE")}
           />
         )}
-        {screen === "trade" && <TradeConfirmScreen onComplete={() => setScreen("complete")} />}
-        {screen === "complete" && <TradeCompleteScreen onReturn={() => setScreen("bag")} />}
+        {screen === "trade" && api && selectedListing && (
+          <TradeConfirmScreen api={api} apiOrigin={API_ORIGIN} initialMode={tradeMode} listing={selectedListing} onBack={() => setScreen("detail")} onComplete={finishTrade} />
+        )}
+        {screen === "complete" && completedTrade && (
+          <TradeCompleteScreen
+            listing={completedTrade.listing}
+            sentItemName={completedTrade.sentItemName}
+            trade={completedTrade.trade}
+            onReturn={() => setScreen("bag")}
+          />
+        )}
       </main>
       <BottomNav current={screen} onNavigate={setScreen} />
     </div>
