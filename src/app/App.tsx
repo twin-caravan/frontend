@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 
 import { AppHeader } from "../components/AppHeader";
+import { ActivityHistoryScreen } from "../screens/ActivityHistoryScreen";
 import { BottomNav } from "../components/BottomNav";
 import { createCaravanApi } from "../caravan-api.mjs";
 import { ConnectionMessageScreen } from "../screens/ConnectionMessageScreen";
@@ -30,6 +31,7 @@ export function App() {
   const [tradeMode, setTradeMode] = useState<TradeMode>("PURCHASE");
   const [selectedInventoryItem, setSelectedInventoryItem] = useState<InventoryEntry | null>(null);
   const [registrationResult, setRegistrationResult] = useState<RegistrationResult | null>(null);
+  const [selectedManagedListing, setSelectedManagedListing] = useState<Listing | null>(null);
   const [sessionKey, setSessionKey] = useState(0);
 
   useEffect(() => {
@@ -78,6 +80,7 @@ export function App() {
       wardrobe: "merchant",
       registration: "wardrobe",
       "story-publishing": "registration",
+      "activity-history": "wardrobe",
     };
     const target = previous[screen];
     if (target) setScreen(target);
@@ -93,10 +96,11 @@ export function App() {
     wardrobe: "내 옷장",
     registration: "물건에 취향 담기",
     "story-publishing": "소개와 공개",
+    "activity-history": "거래·등록 내역",
   };
 
   return (
-    <div className={`app-shell${screen === "wardrobe" ? " wardrobe-layout" : ""}`}>
+    <div className={`app-shell${screen === "wardrobe" ? " wardrobe-layout" : ""}${screen === "activity-history" ? " activity-layout" : ""}`}>
       <AppHeader title={titles[screen]} balance={user?.balance ?? 0} onBack={screen === "merchant" ? undefined : goBack} />
       <main className="app-content">
         {screen === "merchant" && <MerchantHomeScreen onOpenBag={() => setScreen("bag")} />}
@@ -138,13 +142,16 @@ export function App() {
           />
         )}
         {screen === "wardrobe" && (
-          <WardrobeScreen api={api} apiOrigin={API_ORIGIN} sessionError={sessionError} selectedItemId={selectedInventoryItem?.item.id ?? null} onRetrySession={retrySession} onSelectItem={setSelectedInventoryItem} onStartRegistration={() => setScreen("registration")} />
+          <WardrobeScreen api={api} apiOrigin={API_ORIGIN} sessionError={sessionError} selectedItemId={selectedInventoryItem?.item.id ?? null} onRetrySession={retrySession} onSelectItem={setSelectedInventoryItem} onStartRegistration={() => setScreen("registration")} onOpenHistory={() => setScreen("activity-history")} />
         )}
         {screen === "registration" && (
           <ListingRegistrationScreen api={api} initialItem={selectedInventoryItem} sessionError={sessionError} onRetrySession={retrySession} onCreated={(result) => { setRegistrationResult(result); setScreen("story-publishing"); }} />
         )}
         {screen === "story-publishing" && api && registrationResult && (
           <StoryPublishingScreen api={api} registration={registrationResult} onPublished={(listing) => { setRegistrationResult((current) => current ? { ...current, listing } : current); }} />
+        )}
+        {screen === "activity-history" && api && (
+          <ActivityHistoryScreen api={api} apiOrigin={API_ORIGIN} onSelectListing={setSelectedManagedListing} onReturnMerchant={() => setScreen("merchant")} />
         )}
       </main>
       <BottomNav current={screen} onNavigate={setScreen} />

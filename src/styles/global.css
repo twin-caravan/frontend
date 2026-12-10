@@ -36,6 +36,8 @@ button {
 }
 .app-shell.wardrobe-layout { height: min(936px, calc(100dvh - 40px)); min-height: 0; }
 .wardrobe-layout .app-content { overflow: hidden; }
+.app-shell.activity-layout { height: min(936px, calc(100dvh - 40px)); min-height: 0; }
+.activity-layout .app-content { overflow: hidden; }
 .app-header {
 	position: sticky;
 	top: 0;
@@ -503,6 +505,39 @@ button {
 .publishing-success { text-align: center; }
 .publishing-success blockquote { margin: 18px 0 0; padding: 16px; border-radius: 16px; background: #f4e8fa; color: #65466f; line-height: 1.65; }
 .active-badge { display: inline-block; padding: 6px 11px; border-radius: 999px; background: #dcf4e8; color: #39795e; font-size: .76rem; font-weight: 800; }
+.activity-tabs { position: sticky; top: 74px; z-index: 8; }
+.activity-notice { margin: 0; padding: 10px 12px; border-radius: 12px; background: #fff4e9; color: #965d3d; font-size: .8rem; }
+.activity-list { display: grid; gap: 12px; }
+.activity-card { display: grid; gap: 13px; text-align: left; }
+.listing-activity-card { width: 100%; border: 1px solid #eadcf0; color: inherit; cursor: pointer; }
+.activity-card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.activity-card-head time { color: #9b7fa6; font-size: .74rem; }
+.activity-badge, .listing-status, .completed-label { justify-self: start; padding: 5px 9px; border-radius: 999px; font-size: .72rem; font-weight: 800; }
+.activity-badge.purchase { background: #e9def8; color: #7b4fa0; }
+.activity-badge.exchange { background: #dcf3e8; color: #39785d; }
+.listing-status.draft { background: #eee4f3; color: #775d82; }
+.listing-status.active { background: #dcf4e8; color: #39795e; }
+.listing-status.sold { background: #e7e2f8; color: #5f5594; }
+.listing-status.cancelled, .listing-status.expired { background: #f2e8e9; color: #8e666c; }
+.activity-item { display: flex; align-items: center; gap: 13px; }
+.activity-item img, .activity-placeholder { display: grid; flex: 0 0 64px; width: 64px; height: 64px; place-items: center; padding: 7px; border-radius: 15px; background: #f2e4f9; object-fit: contain; font-size: 1.7rem; }
+.activity-item > div { display: grid; gap: 5px; min-width: 0; }
+.activity-item strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.activity-item small { color: #92759e; }
+.completed-label { background: #edf7f2; color: #4d826c; }
+.activity-more { background: #fffaff; }
+.combined-activity { display: flex; height: 100%; min-height: 0; flex-direction: column; gap: 24px; overflow: hidden; }
+.combined-activity .activity-section { min-height: 0; }
+.combined-activity .activity-section:has(.activity-list) { overflow-y: auto; padding-right: 3px; }
+.activity-section { display: grid; gap: 12px; }
+.activity-section > h2 { margin: 0; font-size: 1.03rem; }
+.activity-empty { min-height: 48px; margin: 0; display: grid; place-items: center; color: #b186ad; text-align: center; }
+.activity-inline-state { display: flex; min-height: 48px; align-items: center; justify-content: center; gap: 9px; color: #8d6b98; }
+.activity-inline-state .spinner { width: 20px; height: 20px; }
+.activity-inline-state.error { justify-content: space-between; padding: 9px 11px; border-radius: 12px; background: #fff0f4; color: #99425f; }
+.activity-inline-state.error button, .activity-more-link { border: 0; background: transparent; color: #8e55ad; font-weight: 800; cursor: pointer; }
+.activity-more-link { justify-self: center; padding: 7px 12px; }
+.activity-return { flex: 0 0 auto; margin-top: auto; }
 .trade-confirm-card + .previous-owner-card { margin-top: -2px; }
 .agreement { margin: 2px 0; color: #64486e; font-size: .9rem; }
 .primary-button:disabled { color: white; background: #b8dfd2; opacity: 1; }
