@@ -1211,3 +1211,19 @@ button {
 .lumi-speech h2 { position: relative; margin: 0 0 4px; color: #63398f; font-size: 1rem; }
 .lumi-speech p { position: relative; margin: 0; line-height: 1.55; overflow-wrap: anywhere; }
 .lumi-dialogue .bag-reveal-count { font-size: .82rem; }
+
+.exchange-receipt {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 8px;
+	margin: 16px 0;
+}
+.exchange-receipt > div {
+	padding: 10px 6px;
+	border: 1px solid #e6d2f1;
+	border-radius: 14px;
+	background: #fbf3ff;
+	overflow-wrap: anywhere;
+}
+.exchange-receipt dt { color: #644080; font-size: .8rem; }
+.exchange-receipt dd { margin: 5px 0 0; font-weight: 750; }

@@ -98,12 +98,18 @@ export function MerchantBagScreen({
 				<div className="lumi-dialogue-content">
 					<div className="lumi-speech">
 						<h2 id="lumi-dialogue-title">루미의 한마디</h2>
-						<p>각기 다른 여행자의 취향을 가방에 담아왔어. 마음이 닿는 물건을 골라봐.</p>
+						<p>
+							{remainingReveals === 0
+								? '오늘의 발견은 여기까지야. 열어 본 물건은 다시 살펴볼 수 있어!'
+								: revealedListings.size > 0
+									? '첫 물건을 찾았네! 다른 카드에는 어떤 취향이 숨어 있을까?'
+									: '각기 다른 여행자의 취향을 가방에 담아왔어. 마음이 닿는 카드를 골라봐.'}
+						</p>
 					</div>
 					<p className="bag-reveal-count" role="status">
 						{remainingReveals > 0
 							? `남은 열기 기회 ${remainingReveals}회`
-							: '열기 기회를 모두 썼어요. 이미 연 물건은 다시 볼 수 있어요.'}
+							: '남은 열기 기회 0회'}
 					</p>
 				</div>
 			</section>
