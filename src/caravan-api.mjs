@@ -44,7 +44,7 @@ export function createCaravanApi({
   const listingPath = (id) => `/listings/${encodeURIComponent(id)}`;
 
   return {
-    session: (userId) => post("/demo/session", { userId }),
+    session: (userId, options) => post("/demo/session", { userId }, options),
     me: ({ signal } = {}) => request("/me", { signal }),
     inventory: ({ signal } = {}) => request("/me/inventory", { signal }),
     outfits: ({ signal } = {}) => request("/me/outfits", { signal }),
