@@ -64,6 +64,15 @@ export type Trade = {
   createdAt: string;
 };
 
+export type CreateListingRequest = {
+  itemId: string;
+  outfitAssetId: string | null;
+  sellerTags: string[];
+  sellerStory: string | null;
+  purchasePrice: number | null;
+  exchangeCondition: { itemId: string; quantity: number } | null;
+};
+
 export type CaravanApi = {
   listings: (options?: { limit?: number; cursor?: string; signal?: AbortSignal }) => Promise<{
     items: Listing[];
@@ -72,6 +81,7 @@ export type CaravanApi = {
   listing: (id: string, options?: { signal?: AbortSignal }) => Promise<Listing>;
   me: (options?: { signal?: AbortSignal }) => Promise<User>;
   inventory: (options?: { signal?: AbortSignal }) => Promise<InventoryEntry[]>;
+  catalog: (options?: { signal?: AbortSignal }) => Promise<Item[]>;
   outfits: (options?: { signal?: AbortSignal }) => Promise<Outfit[]>;
   analyze: (assetId: string, options?: { signal?: AbortSignal }) => Promise<OutfitAnalysis>;
   connection: (
@@ -80,6 +90,7 @@ export type CaravanApi = {
     options?: { signal?: AbortSignal },
   ) => Promise<ConnectionResponse>;
   trade: (body: { listingId: string; mode: TradeMode }, key: string) => Promise<Trade>;
+  register: (body: CreateListingRequest) => Promise<Listing>;
   assetUrl: (path: string | null) => string | null;
 };
 
