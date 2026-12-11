@@ -27,7 +27,11 @@ export function ConnectionMessageScreen({ api, apiOrigin, listing, onContinue }:
   const [outfitsError, setOutfitsError] = useState<string | null>(null);
   const [outfitsReloadKey, setOutfitsReloadKey] = useState(0);
   const [analysis, setAnalysis] = useState<OutfitAnalysis | null>(null);
-  const [connection, setConnection] = useState<ConnectionResponse | null>(null);
+  const [result, setResult] = useState<{
+    connection: ConnectionResponse;
+    sellerAvatarUrl: string | null;
+  } | null>(null);
+  const connection = result?.connection;
   const [connecting, setConnecting] = useState(false);
   const [connectionError, setConnectionError] = useState<string | null>(null);
   const [connectionReloadKey, setConnectionReloadKey] = useState(0);
@@ -57,13 +61,13 @@ export function ConnectionMessageScreen({ api, apiOrigin, listing, onContinue }:
   useEffect(() => {
     if (!selectedAssetId) {
       setAnalysis(null);
-      setConnection(null);
+      setResult(null);
       return;
     }
 
     const controller = new AbortController();
     setAnalysis(null);
-    setConnection(null);
+    setResult(null);
     setConnectionError(null);
     setConnecting(true);
 
@@ -78,8 +82,12 @@ export function ConnectionMessageScreen({ api, apiOrigin, listing, onContinue }:
           { signal: controller.signal },
         );
       })
-      .then((result) => {
-        if (result && !controller.signal.aborted) setConnection(result);
+      .then(async (connection) => {
+        if (!connection || controller.signal.aborted) return;
+        // A seller can withdraw their portrait after the buyer opens the bag.
+        const latest = await api.listing(listing.id, { signal: controller.signal });
+        if (!controller.signal.aborted)
+          setResult({ connection, sellerAvatarUrl: latest.seller.avatarUrl });
       })
       .catch((reason: unknown) => {
         if (isAbortError(reason)) return;
@@ -93,6 +101,9 @@ export function ConnectionMessageScreen({ api, apiOrigin, listing, onContinue }:
   }, [api, listing.id, selectedAssetId, connectionReloadKey]);
 
   const imageUrl = itemArtUrl(listing.item, apiOrigin);
+  const selectedOutfit = outfits.find((outfit) => outfit.assetId === selectedAssetId);
+  const myOutfitUrl = outfitArtUrl(selectedOutfit?.imageUrl ?? null, apiOrigin);
+  const ownerOutfitUrl = outfitArtUrl(result?.sellerAvatarUrl ?? null, apiOrigin);
 
   return (
     <section className="screen connection-screen">
@@ -159,9 +170,21 @@ export function ConnectionMessageScreen({ api, apiOrigin, listing, onContinue }:
 
       {analysis && connection && !connecting && !connectionError && (
         <article className="surface-card connection-result">
-          <div className="connection-item">
-            {imageUrl && <img src={imageUrl} alt="" />}
-            <div><small>함께 볼 물건</small><strong>{listing.item.name}</strong></div>
+          <div className="connection-pair">
+            <figure>
+              <div className="connection-pair-art">
+                {myOutfitUrl && <img src={myOutfitUrl} alt="" />}
+              </div>
+              <figcaption>내 코디</figcaption>
+            </figure>
+            <figure>
+              <div className="connection-pair-art">
+                {ownerOutfitUrl || imageUrl ? (
+                  <img src={ownerOutfitUrl ?? imageUrl ?? undefined} alt="" />
+                ) : <span aria-hidden="true">🎁</span>}
+              </div>
+              <figcaption>{ownerOutfitUrl ? "이전 주인의 코디" : listing.item.name}</figcaption>
+            </figure>
           </div>
           <div className="tag-row">
             {analysis.tags.map((tag) => <Tag key={tag}>{tag}</Tag>)}
