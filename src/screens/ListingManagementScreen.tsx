@@ -1,3 +1,4 @@
+import { clearDraftSession } from "../utils/draft-session";
 import { useEffect, useState } from "react";
 
 import { Tag } from "../components/Tag";
@@ -5,9 +6,9 @@ import type { CaravanApi, Listing } from "../types/marketplace";
 import { isAbortError, marketplaceErrorMessage, needsLatestListing } from "../utils/api-errors";
 
 type Action = "withdraw" | "withdraw-story";
-type Props = { api: CaravanApi; apiOrigin: string; initialListing: Listing; onChange: (listing: Listing) => void; onReturn: () => void };
+type Props = { api: CaravanApi; apiOrigin: string; initialListing: Listing; onChange: (listing: Listing) => void; onReturn: () => void; onResume: (listing: Listing) => void };
 
-export function ListingManagementScreen({ api, apiOrigin, initialListing, onChange, onReturn }: Props) {
+export function ListingManagementScreen({ api, apiOrigin, initialListing, onChange, onReturn, onResume }: Props) {
   const [listing, setListing] = useState(initialListing);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -41,7 +42,10 @@ export function ListingManagementScreen({ api, apiOrigin, initialListing, onChan
     setSubmitting(true);
     setActionError(null);
     try {
-      if (action === "withdraw") await api.withdraw(listing.id, listing.revision);
+      if (action === "withdraw") {
+        await api.withdraw(listing.id, listing.revision);
+        clearDraftSession(listing.id);
+      }
       else await api.withdrawStory(listing.id, listing.revision);
       const latest = await api.listing(listing.id);
       setListing(latest);
@@ -79,6 +83,7 @@ export function ListingManagementScreen({ api, apiOrigin, initialListing, onChan
 
       {!action && (
         <div className="management-actions">
+          {listing.status === "DRAFT" && <button className="primary-button" type="button" onClick={() => onResume(listing)}>작성 이어가기</button>}
           <button className="secondary-button" type="button" disabled={!canWithdraw} onClick={() => { setAction("withdraw"); setActionError(null); }}>등록 취소</button>
           <button className="secondary-button" type="button" disabled={!canWithdrawStory} onClick={() => { setAction("withdraw-story"); setActionError(null); }}>소개·아바타 공개 철회</button>
         </div>

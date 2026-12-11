@@ -97,6 +97,12 @@ export function ItemDetailScreen({
 						{listing.story?.intro ??
 							'아직 이 물건에 담긴 이야기가 없어요.'}
 					</p>
+					{listing.story?.sellerStory && (
+						<section>
+							<h3>이전 주인이 남긴 사연</h3>
+							<blockquote>{listing.story.sellerStory}</blockquote>
+						</section>
+					)}
 					{listing.seller.tags.length > 0 && (
 						<div className="tag-row">
 							{listing.seller.tags.map((tag) => (

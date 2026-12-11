@@ -16,6 +16,7 @@ import { TradeConfirmScreen, type TradeCompletion } from "../screens/TradeConfir
 import { WardrobeScreen } from "../screens/WardrobeScreen";
 import type { CaravanApi, InventoryEntry, Listing, TradeMode, User } from "../types/marketplace";
 import type { Screen } from "../types/navigation";
+import { loadDraftSession, saveDraftSession } from "../utils/draft-session";
 import { isAbortError, marketplaceErrorMessage } from "../utils/api-errors";
 
 const API_ORIGIN = import.meta.env.VITE_API_ORIGIN ?? "http://127.0.0.1:8080";
@@ -43,6 +44,7 @@ function DemoSession({ userId, onUserChange }: {
   const [completedTrade, setCompletedTrade] = useState<TradeCompletion | null>(null);
   const [tradeMode, setTradeMode] = useState<TradeMode>("PURCHASE");
   const [selectedInventoryItem, setSelectedInventoryItem] = useState<InventoryEntry | null>(null);
+  const [publishingBack, setPublishingBack] = useState<Screen>("registration");
   const [registrationResult, setRegistrationResult] = useState<RegistrationResult | null>(null);
   const [selectedManagedListing, setSelectedManagedListing] = useState<Listing | null>(null);
   const [sessionKey, setSessionKey] = useState(0);
@@ -86,7 +88,7 @@ function DemoSession({ userId, onUserChange }: {
   const finishTrade = (result: TradeCompletion) => {
     setCompletedTrade(result);
     setSelectedListing(result.listing);
-    setUser(result.user);
+
     setScreen("complete");
   };
   const openTrade = (mode: TradeMode) => {
@@ -102,7 +104,7 @@ function DemoSession({ userId, onUserChange }: {
       complete: "bag",
       wardrobe: "merchant",
       registration: "wardrobe",
-      "story-publishing": "registration",
+      "story-publishing": publishingBack,
       "activity-history": "wardrobe",
       "listing-management": "activity-history",
     };
@@ -167,6 +169,8 @@ function DemoSession({ userId, onUserChange }: {
         )}
         {screen === "complete" && completedTrade && (
           <TradeCompleteScreen
+            api={api}
+            onAccountRefresh={setUser}
             listing={completedTrade.listing}
             sentItemName={completedTrade.sentItemName}
             trade={completedTrade.trade}
@@ -177,16 +181,33 @@ function DemoSession({ userId, onUserChange }: {
           <WardrobeScreen api={api} apiOrigin={API_ORIGIN} sessionError={sessionError} selectedItemId={selectedInventoryItem?.item.id ?? null} onRetrySession={retrySession} onSelectItem={setSelectedInventoryItem} onStartRegistration={() => setScreen("registration")} onOpenHistory={() => setScreen("activity-history")} />
         )}
         {screen === "registration" && (
-          <ListingRegistrationScreen api={api} initialItem={selectedInventoryItem} sessionError={sessionError} onRetrySession={retrySession} onCreated={(result) => { setRegistrationResult(result); setScreen("story-publishing"); }} />
+          <ListingRegistrationScreen api={api} initialItem={selectedInventoryItem} sessionError={sessionError} onRetrySession={retrySession} onCreated={(result) => {
+            const { listing, ...metadata } = result;
+            saveDraftSession(listing.id, metadata);
+            setRegistrationResult(result);
+            setPublishingBack("registration");
+            setScreen("story-publishing");
+          }} />
         )}
         {screen === "story-publishing" && api && registrationResult && (
-          <StoryPublishingScreen api={api} registration={registrationResult} onPublished={(listing) => { setRegistrationResult((current) => current ? { ...current, listing } : current); }} />
+          <StoryPublishingScreen key={registrationResult.listing.id} api={api} registration={registrationResult} onPublished={(listing) => { setRegistrationResult((current) => current ? { ...current, listing } : current); }} />
         )}
         {screen === "activity-history" && api && (
           <ActivityHistoryScreen api={api} apiOrigin={API_ORIGIN} onSelectListing={(listing) => { setSelectedManagedListing(listing); setScreen("listing-management"); }} onReturnMerchant={() => setScreen("merchant")} />
         )}
         {screen === "listing-management" && api && selectedManagedListing && (
-          <ListingManagementScreen api={api} apiOrigin={API_ORIGIN} initialListing={selectedManagedListing} onChange={setSelectedManagedListing} onReturn={() => setScreen("activity-history")} />
+          <ListingManagementScreen api={api} apiOrigin={API_ORIGIN} initialListing={selectedManagedListing} onChange={setSelectedManagedListing} onResume={(listing) => {
+            const metadata = loadDraftSession(listing.id);
+            setRegistrationResult({
+              listing,
+              outfitAssetId: metadata?.outfitAssetId ?? null,
+              sellerStory: metadata?.sellerStory ?? null,
+              analyzeOutfit: metadata?.analyzeOutfit ?? false,
+              outfitAnalysis: metadata?.outfitAnalysis ?? null,
+            });
+            setPublishingBack("listing-management");
+            setScreen("story-publishing");
+          }} onReturn={() => setScreen("activity-history")} />
         )}
       </main>
       <BottomNav current={screen} onNavigate={setScreen} />

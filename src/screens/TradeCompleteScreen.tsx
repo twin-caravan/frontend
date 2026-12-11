@@ -1,8 +1,26 @@
-import type { Listing, Trade } from "../types/marketplace";
+import { useEffect, useState } from "react";
 
-type Props = { listing: Listing; sentItemName: string | null; trade: Trade; onReturn: () => void };
+import type { CaravanApi, Listing, Trade, User } from "../types/marketplace";
 
-export function TradeCompleteScreen({ listing, sentItemName, trade, onReturn }: Props) {
+type Props = { api: CaravanApi | null; onAccountRefresh: (user: User) => void; listing: Listing; sentItemName: string | null; trade: Trade; onReturn: () => void };
+
+export function TradeCompleteScreen({ api, onAccountRefresh, listing, sentItemName, trade, onReturn }: Props) {
+  const [refreshError, setRefreshError] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    if (!api) return;
+    const controller = new AbortController();
+    setRefreshError(false);
+    api.me({ signal: controller.signal })
+      .then((user) => {
+        if (!controller.signal.aborted) onAccountRefresh(user);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setRefreshError(true);
+      });
+    return () => controller.abort();
+  }, [api, onAccountRefresh, attempt]);
   return (
     <section className="screen centered-screen">
       <div className="surface-card trade-complete-card">
@@ -14,6 +32,12 @@ export function TradeCompleteScreen({ listing, sentItemName, trade, onReturn }: 
           {trade.mode === "PURCHASE" ? <span>{trade.paidCoins.toLocaleString("ko-KR")} 데모 재화 사용</span> : <span>{sentItemName ?? trade.sentItems[0]?.itemId} {trade.sentItems[0]?.quantity}개 전달</span>}
           <small>{new Date(trade.createdAt).toLocaleString("ko-KR")}</small>
         </div>
+        {refreshError && (
+          <div>
+            <p role="status">거래는 완료됐어요. 잔액을 새로 불러오지 못했어요.</p>
+            <button className="secondary-button" type="button" onClick={() => setAttempt((value) => value + 1)}>잔액 다시 불러오기</button>
+          </div>
+        )}
         <button className="primary-button" type="button" onClick={onReturn}>가방으로 돌아가기</button>
       </div>
     </section>

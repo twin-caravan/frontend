@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { ItemCard } from '../components/ItemCard';
 import type { CaravanApi, Listing } from '../types/marketplace';
@@ -23,6 +23,12 @@ export function MerchantBagScreen({
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState<string | null>(null);
 	const [reloadKey, setReloadKey] = useState(0);
+	const [nextCursor, setNextCursor] = useState<string | null>(null);
+	const [loadingMore, setLoadingMore] = useState(false);
+	const [moreError, setMoreError] = useState<string | null>(null);
+	const pageRequest = useRef<AbortController | null>(null);
+
+	useEffect(() => () => pageRequest.current?.abort(), [api]);
 
 	useEffect(() => {
 		if (!api) return;
@@ -30,8 +36,15 @@ export function MerchantBagScreen({
 		const controller = new AbortController();
 		setLoading(true);
 		setError(null);
+		setNextCursor(null);
+		setLoadingMore(false);
+		setMoreError(null);
 		api.listings({ limit: 20, signal: controller.signal })
-			.then(({ items }) => setListings(items))
+			.then(({ items, nextCursor }) => {
+				if (controller.signal.aborted) return;
+				setListings(items);
+				setNextCursor(nextCursor);
+			})
 			.catch((reason: unknown) => {
 				if (isAbortError(reason)) return;
 				setError(marketplaceErrorMessage(reason, '상품을 불러오지 못했어요.'));
@@ -46,6 +59,30 @@ export function MerchantBagScreen({
 	const retry = () => {
 		if (sessionError) onRetrySession();
 		else setReloadKey((key) => key + 1);
+	};
+
+	const loadMore = async () => {
+		if (!api || nextCursor === null || pageRequest.current) return;
+		const controller = new AbortController();
+		pageRequest.current = controller;
+		setLoadingMore(true);
+		setMoreError(null);
+		try {
+			const page = await api.listings({ limit: 20, cursor: nextCursor, signal: controller.signal });
+			if (controller.signal.aborted) return;
+			setListings((current) => {
+				const byId = new Map(current.map((listing) => [listing.id, listing]));
+				for (const listing of page.items) byId.set(listing.id, listing);
+				return [...byId.values()];
+			});
+			setNextCursor(page.nextCursor);
+		} catch (reason: unknown) {
+			if (!controller.signal.aborted)
+				setMoreError(marketplaceErrorMessage(reason, '다음 상품을 불러오지 못했어요.'));
+		} finally {
+			pageRequest.current = null;
+			if (!controller.signal.aborted) setLoadingMore(false);
+		}
 	};
 
 	return (
@@ -97,6 +134,12 @@ export function MerchantBagScreen({
 						/>
 					))}
 				</div>
+			)}
+			{moreError && <p role="alert">{moreError}</p>}
+			{api && !loading && !error && nextCursor !== null && (
+				<button className="secondary-button" type="button" disabled={loadingMore} onClick={loadMore}>
+					{loadingMore ? '불러오는 중…' : moreError ? '다시 시도' : '더 보기'}
+				</button>
 			)}
 		</section>
 	);
