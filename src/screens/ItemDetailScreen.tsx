@@ -1,3 +1,5 @@
+import { itemArtUrl } from "../utils/item-art";
+import { outfitArtUrl } from "../utils/outfit-art";
 import { useEffect, useState } from 'react';
 
 import { SegmentedTabs } from '../components/SegmentedTabs';
@@ -69,29 +71,32 @@ export function ItemDetailScreen({
 		);
 	}
 
-	const imageUrl = listing.item.imageUrl
-		? new URL(listing.item.imageUrl, apiOrigin).href
-		: null;
-	const sellerAvatarUrl = listing.seller.avatarUrl
-		? new URL(listing.seller.avatarUrl, apiOrigin).href
-		: null;
+	const imageUrl = itemArtUrl(listing.item, apiOrigin);
+	const sellerAvatarUrl = outfitArtUrl(listing.seller.avatarUrl, apiOrigin);
 
 	return (
-		<section className="screen">
+		<section className="screen item-detail-screen">
 			<SegmentedTabs
 				labels={['물건 소개', '이전 주인의 코디']}
 				active={activeTab}
 				onChange={setActiveTab}
 			/>
 			<div className="detail-image">
+				<span className="stage-sparkle stage-sparkle-left" aria-hidden="true">✦</span>
+				<span className="stage-sparkle stage-sparkle-right" aria-hidden="true">✧</span>
 				{imageUrl ? (
 					<img src={imageUrl} alt={listing.item.name} />
 				) : (
 					<span aria-hidden="true">🎁</span>
 				)}
+				{activeTab === 0 && sellerAvatarUrl && (
+					<button className="stage-avatar" aria-label="공개 코디 보기" type="button" onClick={() => setActiveTab(1)}>
+						<img src={sellerAvatarUrl} alt="" />
+					</button>
+				)}
 			</div>
 			{activeTab === 0 ? (
-				<article className="surface-card">
+				<article className="surface-card item-introduction">
 					<h2>루미 &amp; 로아가 전하는 분위기</h2>
 					<p>
 						{listing.story?.intro ??
@@ -126,9 +131,6 @@ export function ItemDetailScreen({
 									{listing.seller.tags.map((tag) => <Tag key={tag}>{tag}</Tag>)}
 								</div>
 							)}
-							<p className="previous-outfit-copy">
-								데모용 가상 사용자 아바타 코디입니다. 실제 연동 시 이전 주인이 공개에 동의한 코디 특징만 안내하게 표시됩니다.
-							</p>
 						</>
 					) : (
 						<div className="previous-outfit-empty" role="status">

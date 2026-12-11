@@ -1,3 +1,5 @@
+import { itemArtUrl } from "../utils/item-art";
+import { outfitArtUrl } from "../utils/outfit-art";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { SegmentedTabs } from "../components/SegmentedTabs";
@@ -65,12 +67,12 @@ export function TradeConfirmScreen({ api, apiOrigin, initialMode, listing, onBac
   };
 
   const selectedAvailable = mode === "PURCHASE" ? canPurchase : canExchange;
-  const imageUrl = listing.item.imageUrl ? new URL(listing.item.imageUrl, apiOrigin).href : null;
-  const exchangeImageUrl = exchangeEntry?.item.imageUrl ? new URL(exchangeEntry.item.imageUrl, apiOrigin).href : null;
-  const sellerAvatarUrl = listing.seller.avatarUrl ? new URL(listing.seller.avatarUrl, apiOrigin).href : null;
+  const imageUrl = itemArtUrl(listing.item, apiOrigin);
+  const exchangeImageUrl = exchangeEntry ? itemArtUrl(exchangeEntry.item, apiOrigin) : null;
+  const sellerAvatarUrl = outfitArtUrl(listing.seller.avatarUrl, apiOrigin);
 
   return (
-    <section className="screen">
+    <section className="screen trade-confirm-screen">
       <SegmentedTabs labels={["교환", "구매"]} active={mode === "EXCHANGE" ? 0 : 1} disabled={[submitting || !canExchange, submitting || !canPurchase]} onChange={(index) => setMode(index === 0 ? "EXCHANGE" : "PURCHASE")} />
       {accountLoading && <TradeStatus title="거래 조건을 확인하는 중이에요" busy />}
       {accountError && <TradeStatus title="거래 정보를 불러오지 못했어요" description={accountError} onRetry={() => setAccountReloadKey((key) => key + 1)} />}
@@ -78,13 +80,21 @@ export function TradeConfirmScreen({ api, apiOrigin, initialMode, listing, onBac
         <>
           <article className="surface-card trade-confirm-card">
             <h2>거래 내용을 확인해줘</h2>
-            <p className="trade-copy">보내기: <strong>{mode === "PURCHASE" ? `${listing.purchasePrice?.toLocaleString("ko-KR")} 데모 재화` : `${exchangeEntry?.item.name ?? listing.exchangeCondition?.itemId} ${listing.exchangeCondition?.quantity}개`}</strong></p>
             <div className="trade-visual">
-              {mode === "PURCHASE" ? <span className="coin-symbol">✿</span> : exchangeImageUrl ? <img src={exchangeImageUrl} alt={exchangeEntry?.item.name ?? "교환 아이템"} /> : <span>🎁</span>}
-              <span className="exchange-symbol">⇄</span>
-              {imageUrl ? <img src={imageUrl} alt={listing.item.name} /> : <span>🎁</span>}
+              <div className="trade-item">
+                <div className="trade-item-art">
+                  {mode === "PURCHASE" ? <span className="coin-symbol">✿</span> : exchangeImageUrl ? <img src={exchangeImageUrl} alt="" /> : <span>🎁</span>}
+                </div>
+                <span className="trade-item-label">보내는 물건</span>
+                <strong>{mode === "PURCHASE" ? `${listing.purchasePrice?.toLocaleString("ko-KR")} 데모 재화` : `${exchangeEntry?.item.name ?? listing.exchangeCondition?.itemId} ${listing.exchangeCondition?.quantity}개`}</strong>
+              </div>
+              <span className="exchange-symbol" aria-hidden="true">⇄</span>
+              <div className="trade-item">
+                <div className="trade-item-art">{imageUrl ? <img src={imageUrl} alt="" /> : <span>🎁</span>}</div>
+                <span className="trade-item-label">받는 물건</span>
+                <strong>{listing.item.name} 1개</strong>
+              </div>
             </div>
-            <p className="trade-copy">받기: <strong>{listing.item.name} 1개</strong></p>
             <small className="trade-footnote">거래 후 보낸 금액·아이템은 변경할 수 없어요.</small>
           </article>
 
@@ -110,7 +120,6 @@ export function TradeConfirmScreen({ api, apiOrigin, initialMode, listing, onBac
           <button className="primary-button" type="button" onClick={submit} disabled={!agreed || !selectedAvailable || submitting}>{submitting ? "거래를 확정하는 중…" : mode === "PURCHASE" ? "모의 구매 확정하기" : "교환 확정하기"}</button>
           {tradeError && <button className="secondary-button trade-retry" type="button" onClick={submit} disabled={!agreed || submitting}>같은 요청 다시 시도</button>}
           <button className="secondary-button trade-back" type="button" onClick={onBack} disabled={submitting}>돌아가기</button>
-          <small className="trade-demo-notice">실제 결제·게임 아이템 이전 없음 · 이 브라우저의 데모 데이터만 변경됩니다.</small>
         </>
       )}
     </section>

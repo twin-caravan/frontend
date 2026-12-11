@@ -5,13 +5,31 @@ type BottomNavProps = {
   onNavigate: (screen: Screen) => void;
 };
 
+const destinations = [
+  { screen: "merchant", label: "상인", symbol: "✦", screens: ["merchant"] },
+  { screen: "bag", label: "가방", symbol: "♧", screens: ["bag", "detail", "connection", "trade", "complete"] },
+  { screen: "wardrobe", label: "옷장", symbol: "♡", screens: ["wardrobe", "activity-history", "listing-management"] },
+  { screen: "registration", label: "등록", symbol: "＋", screens: ["registration", "story-publishing"] },
+] as const;
+
 export function BottomNav({ current, onNavigate }: BottomNavProps) {
   return (
     <nav className="bottom-nav" aria-label="주요 메뉴">
-      <button className={current === "merchant" ? "active" : ""} type="button" onClick={() => onNavigate("merchant")}>✦ 상인</button>
-      <button className={["bag", "detail", "connection", "trade", "complete"].includes(current) ? "active" : ""} type="button" onClick={() => onNavigate("bag")}>♧ 가방</button>
-      <button className={current === "wardrobe" ? "active" : ""} type="button" onClick={() => onNavigate("wardrobe")}>♡ 옷장</button>
-      <button className={current === "registration" ? "active" : ""} type="button" onClick={() => onNavigate("registration")}>＋ 등록</button>
+      {destinations.map(({ screen, label, symbol, screens }) => {
+        const active = screens.some((entry) => entry === current);
+        return (
+          <button
+            key={screen}
+            className={active ? "active" : undefined}
+            aria-current={active ? "location" : undefined}
+            type="button"
+            onClick={() => onNavigate(screen)}
+          >
+            <span className="nav-emblem" aria-hidden="true">{symbol}</span>
+            <span>{label}</span>
+          </button>
+        );
+      })}
     </nav>
   );
 }

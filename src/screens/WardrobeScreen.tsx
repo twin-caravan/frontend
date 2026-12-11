@@ -1,3 +1,4 @@
+import { itemArtUrl } from "../utils/item-art";
 import { useEffect, useState } from "react";
 
 import type { CaravanApi, InventoryEntry } from "../types/marketplace";
@@ -37,7 +38,7 @@ export function WardrobeScreen({ api, apiOrigin, sessionError, selectedItemId, o
           const available = Math.max(0, entry.quantity - entry.reservedQuantity);
           const canRegister = entry.item.transferable && available >= 2;
           const selected = selectedItemId === entry.item.id;
-          const imageUrl = entry.item.imageUrl ? new URL(entry.item.imageUrl, apiOrigin).href : null;
+          const imageUrl = itemArtUrl(entry.item, apiOrigin);
           return (
             <button className={`wardrobe-card${selected ? " selected" : ""}`} type="button" key={entry.item.id} disabled={!canRegister} title={canRegister ? "등록할 아이템 선택" : "사용 가능한 수량이 2개 이상 필요해요"} onClick={() => onSelectItem(selected ? null : entry)}>
               <div className="wardrobe-image">{imageUrl ? <img src={imageUrl} alt="" /> : <span>🎁</span>}</div>
