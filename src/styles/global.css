@@ -46,6 +46,21 @@ button { font: inherit; }
 .merchant-whisper { display: inline-block; margin-top: 17px; padding: 8px 14px; border-radius: 999px; background: #f0dcfb; color: #b284ce; font-size: .78rem; }
 .merchant-bag-button { width: 100%; padding: 15px 18px; border: 2px solid rgba(255,255,255,.8); border-radius: 999px; background: linear-gradient(135deg, #7edeb1, #5fc99d); color: white; font-weight: 800; box-shadow: 0 6px 16px rgb(56 158 116 / 20%); cursor: pointer; }
 .demo-notice { padding: 0 2px; color: #9a76aa; }
+.connection-heading { text-align: center; }
+.connection-heading h1 { margin: 4px 0 10px; }
+.connection-heading p:last-child { margin-bottom: 0; color: #745b80; line-height: 1.6; }
+.outfit-picker { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.outfit-option { overflow: hidden; padding: 0 0 10px; border: 2px solid transparent; border-radius: 18px; background: #f6ecfb; color: #745486; cursor: pointer; }
+.outfit-option.selected { border-color: #a766d5; background: #f1e1fa; box-shadow: 0 5px 14px rgb(116 66 148 / 14%); }
+.outfit-option img { display: block; width: 100%; aspect-ratio: 1 / 1; margin-bottom: 9px; object-fit: cover; }
+.outfit-option span { font-size: .82rem; font-weight: 700; }
+.connection-result { display: grid; gap: 18px; }
+.connection-item { display: flex; align-items: center; gap: 13px; }
+.connection-item img { width: 64px; height: 64px; padding: 6px; border-radius: 16px; background: #f2e4fa; object-fit: contain; }
+.connection-item div { display: grid; gap: 5px; }
+.connection-item small { color: #9872a9; }
+.connection-result blockquote { margin: 0; padding: 18px; border-radius: 18px; background: linear-gradient(135deg, #f3e6fb, #fff8fd); color: #583969; font-size: 1.05rem; line-height: 1.75; }
+.fallback-notice { color: #9677a3; }
 .detail-image img { width: min(72%, 360px); max-height: 300px; object-fit: contain; }
 .status-card { text-align: center; }
 .status-card h2 { margin-top: 8px; }

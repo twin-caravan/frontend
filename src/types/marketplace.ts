@@ -30,12 +30,38 @@ export type Listing = {
   expiresAt: string | null;
 };
 
+export type Outfit = {
+  assetId: string;
+  imageUrl: string;
+};
+
+export type OutfitAnalysis = {
+  tags: string[];
+  summary: string;
+  requiresReview: true;
+  generationMode: "MODEL" | "TEMPLATE";
+  warnings: string[];
+};
+
+export type ConnectionResponse = {
+  connection: string;
+  generationMode: "MODEL" | "TEMPLATE";
+  warnings: string[];
+};
+
 export type CaravanApi = {
   listings: (options?: { limit?: number; cursor?: string; signal?: AbortSignal }) => Promise<{
     items: Listing[];
     nextCursor: string | null;
   }>;
   listing: (id: string, options?: { signal?: AbortSignal }) => Promise<Listing>;
+  outfits: (options?: { signal?: AbortSignal }) => Promise<Outfit[]>;
+  analyze: (assetId: string, options?: { signal?: AbortSignal }) => Promise<OutfitAnalysis>;
+  connection: (
+    id: string,
+    body: { buyerTags: string[]; request: string },
+    options?: { signal?: AbortSignal },
+  ) => Promise<ConnectionResponse>;
   assetUrl: (path: string | null) => string | null;
 };
 

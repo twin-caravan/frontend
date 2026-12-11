@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { AppHeader } from "../components/AppHeader";
 import { BottomNav } from "../components/BottomNav";
 import { createCaravanApi } from "../caravan-api.mjs";
+import { ConnectionMessageScreen } from "../screens/ConnectionMessageScreen";
 import { ItemDetailScreen } from "../screens/ItemDetailScreen";
 import { MerchantBagScreen } from "../screens/MerchantBagScreen";
 import { MerchantHomeScreen } from "../screens/MerchantHomeScreen";
@@ -50,7 +51,8 @@ export function App() {
     const previous: Partial<Record<Screen, Screen>> = {
       bag: "merchant",
       detail: "bag",
-      trade: "detail",
+      connection: "detail",
+      trade: "connection",
       complete: "bag",
     };
     const target = previous[screen];
@@ -61,6 +63,7 @@ export function App() {
     merchant: "떠돌이 상인",
     bag: "상인의 가방",
     detail: selectedListing?.item.name ?? "상품 상세",
+    connection: "내 취향으로 이어보기",
     trade: "내 취향으로 이어가기",
     complete: "거래 완료",
   };
@@ -85,7 +88,15 @@ export function App() {
             apiOrigin={API_ORIGIN}
             listingId={selectedListing.id}
             initialListing={selectedListing}
-            onTrade={() => setScreen("trade")}
+            onTrade={() => setScreen("connection")}
+          />
+        )}
+        {screen === "connection" && api && selectedListing && (
+          <ConnectionMessageScreen
+            api={api}
+            apiOrigin={API_ORIGIN}
+            listing={selectedListing}
+            onContinue={() => setScreen("trade")}
           />
         )}
         {screen === "trade" && <TradeConfirmScreen onComplete={() => setScreen("complete")} />}
