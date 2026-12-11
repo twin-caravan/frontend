@@ -1,10 +1,32 @@
+import type {
+  CaravanApi,
+  DemoSession,
+  PageOptions,
+  RequestOptions,
+} from "./types/marketplace";
+
+type ClientOptions = {
+  origin?: string;
+  token?: string;
+  onUnauthorized?: () => void;
+};
+
+type HttpOptions = RequestOptions & {
+  method?: "GET" | "POST";
+  body?: unknown;
+  key?: string;
+};
+
 /** Create a browser API client. Recreate it when switching demo users. */
 export function createCaravanApi({
   origin = "http://127.0.0.1:8080",
   token,
   onUnauthorized,
-} = {}) {
-  async function request(path, { method = "GET", body, key, signal } = {}) {
+}: ClientOptions = {}): CaravanApi {
+  async function request<T>(
+    path: string,
+    { method = "GET", body, key, signal }: HttpOptions = {},
+  ): Promise<T> {
     const headers = new Headers();
     if (token) headers.set("Authorization", `Bearer ${token}`);
     if (body !== undefined) headers.set("Content-Type", "application/json");
@@ -28,25 +50,34 @@ export function createCaravanApi({
         requestId: data?.error?.requestId,
       });
     }
-    return response.json();
+    // Endpoint contracts define the response shape after the HTTP status check.
+    return response.json() as Promise<T>;
   }
 
-  function post(path, body, { key, signal } = {}) {
-    return request(path, { method: "POST", body, key, signal });
+  function post<T>(
+    path: string,
+    body: unknown,
+    { key, signal }: HttpOptions = {},
+  ) {
+    return request<T>(path, { method: "POST", body, key, signal });
   }
 
-  function requestPage(path, { cursor, limit, signal } = {}) {
+  function requestPage<T>(
+    path: string,
+    { cursor, limit, signal }: PageOptions = {},
+  ) {
     const query = new URLSearchParams();
     if (cursor !== undefined && cursor !== null) query.set("cursor", cursor);
-    if (limit !== undefined) query.set("limit", limit);
+    if (limit !== undefined) query.set("limit", String(limit));
 
-    return request(query.size ? `${path}?${query}` : path, { signal });
+    return request<T>(query.size ? `${path}?${query}` : path, { signal });
   }
 
-  const listingPath = (id) => `/listings/${encodeURIComponent(id)}`;
+  const listingPath = (id: string) => `/listings/${encodeURIComponent(id)}`;
 
   return {
-    session: (userId, options) => post("/demo/session", { userId }, options),
+    session: (userId, options) =>
+      post<DemoSession>("/demo/session", { userId }, options),
     me: ({ signal } = {}) => request("/me", { signal }),
     inventory: ({ signal } = {}) => request("/me/inventory", { signal }),
     outfits: ({ signal } = {}) => request("/me/outfits", { signal }),
