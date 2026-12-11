@@ -99,6 +99,8 @@ export type CaravanApi = {
     items: Listing[];
     nextCursor: string | null;
   }>;
+  myListings: (options?: { limit?: number; cursor?: string; signal?: AbortSignal }) => Promise<{ items: Listing[]; nextCursor: string | null }>;
+  trades: (options?: { limit?: number; cursor?: string; signal?: AbortSignal }) => Promise<{ items: Trade[]; nextCursor: string | null }>;
   listing: (id: string, options?: { signal?: AbortSignal }) => Promise<Listing>;
   me: (options?: { signal?: AbortSignal }) => Promise<User>;
   inventory: (options?: { signal?: AbortSignal }) => Promise<InventoryEntry[]>;
