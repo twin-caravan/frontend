@@ -521,9 +521,6 @@ button {
 .registration-submit { position: sticky; bottom: 8px; z-index: 5; box-shadow: 0 8px 22px rgb(117 63 151 / 25%); }
 .registration-success { text-align: center; }
 .registration-success small { display: block; margin: 14px 0; color: #9375a0; overflow-wrap: anywhere; }
-.compact-registration { gap: 13px; }
-.registration-intro h1 { margin: 0 0 13px; font-size: 1.18rem; }
-.registration-intro p { margin: 0; color: #765880; line-height: 1.65; }
 .compact-registration .field-label { gap: 6px; }
 .compact-registration .field-label input, .compact-registration .field-label select, .compact-registration .field-label textarea { background: #fffaff; }
 .registration-consent { display: flex; align-items: center; gap: 8px; color: #674a70; font-size: .86rem; }
@@ -860,21 +857,6 @@ button {
 }
 .app-shell :is(button, input, select, textarea):disabled { cursor: not-allowed; }
 
-.compact-registration {
-	padding: clamp(14px, 3vw, 24px);
-	background: #fff9ffbf;
-	border: 1px solid #e5d1f0;
-	border-radius: 24px;
-	box-shadow: 0 8px 24px #64398e18;
-}
-.compact-registration .registration-intro {
-	padding: 8px 0 12px;
-	background: none;
-	border: 0;
-	border-bottom: 1px solid #eadcf4;
-	border-radius: 0;
-	box-shadow: none;
-}
 .field-label { color: #644080; }
 .app-shell :is(.field-label, .publishing-section) :is(input:not([type="checkbox"]), select, textarea),
 .demo-account select {
@@ -1278,3 +1260,96 @@ button {
 	margin: 0 auto 4px;
 	object-fit: contain;
 }
+
+.compact-registration {
+	gap: 16px;
+	padding: 0 0 12px;
+	background: none;
+	border: 0;
+	box-shadow: none;
+}
+
+.surface-card.registration-guide {
+	grid-template-columns: clamp(72px, 23vw, 120px) minmax(0, 1fr);
+}
+
+.registration-guide .lumi-speech h1 {
+	position: relative;
+	margin: 0 0 4px;
+	color: #63398f;
+	font-size: 1rem;
+}
+
+.registration-panel {
+	display: grid;
+	min-inline-size: 0;
+	gap: 13px;
+	margin: 0;
+	padding: 12px 14px 14px;
+	border: 1px solid #e4d1ef;
+	border-radius: 20px;
+	background: linear-gradient(145deg, #fffaff, #f8effe);
+	box-shadow: 0 4px 10px #64398e12;
+}
+
+.registration-panel legend {
+	padding: 4px 11px;
+	border: 1px solid #e4d1ef;
+	border-radius: 999px;
+	background: #f2e3fd;
+	color: #63398f;
+	font-size: .92rem;
+	font-weight: 750;
+}
+
+.registration-item-field {
+	display: grid;
+	grid-template-columns: 64px minmax(0, 1fr);
+	align-items: center;
+	gap: 10px;
+}
+
+.registration-preview {
+	display: grid;
+	height: 64px;
+	place-items: center;
+	border: 1px solid #e4d1ef;
+	border-radius: 14px;
+	background: radial-gradient(circle, #fffaff, #edddfb);
+	color: #8050a8;
+	font-size: 1.4rem;
+}
+
+.registration-preview.outfit { height: 90px; }
+
+.registration-preview img {
+	width: 100%;
+	height: 100%;
+	min-height: 0;
+	padding: 4px;
+	object-fit: contain;
+}
+
+.registration-field-heading {
+	display: flex;
+	justify-content: space-between;
+	gap: 8px;
+}
+
+.registration-field-heading > span,
+.registration-price > span {
+	color: #745b83;
+	font-size: .82rem;
+}
+
+.registration-price { position: relative; }
+.registration-price > span {
+	position: absolute;
+	inset-inline-end: 14px;
+	top: 50%;
+	transform: translateY(-50%);
+	pointer-events: none;
+}
+
+.app-shell .registration-price input[type="number"] { padding-inline-end: 56px; }
+.registration-notice { text-align: center; }

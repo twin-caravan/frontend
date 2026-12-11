@@ -206,7 +206,7 @@ function DemoSession({ userId, onUserChange }: {
           <WardrobeScreen api={api} apiOrigin={API_ORIGIN} sessionError={sessionError} selectedItemId={selectedInventoryItem?.item.id ?? null} onRetrySession={retrySession} onSelectItem={setSelectedInventoryItem} onStartRegistration={() => setScreen("registration")} onOpenHistory={() => setScreen("activity-history")} />
         )}
         {screen === "registration" && (
-          <ListingRegistrationScreen api={api} initialItem={selectedInventoryItem} sessionError={sessionError} onRetrySession={retrySession} onCreated={(result) => {
+          <ListingRegistrationScreen api={api} apiOrigin={API_ORIGIN} initialItem={selectedInventoryItem} sessionError={sessionError} onRetrySession={retrySession} onCreated={(result) => {
             const { listing, ...metadata } = result;
             saveDraftSession(listing.id, metadata);
             setRegistrationResult(result);
