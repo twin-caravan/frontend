@@ -11,11 +11,15 @@ import type {
 } from '../types/marketplace';
 import { apiErrorCode, isAbortError, marketplaceErrorMessage } from '../utils/api-errors';
 
+import { itemArtUrl } from '../utils/item-art';
+import { outfitArtUrl } from '../utils/outfit-art';
+
 type Props = {
 	api: CaravanApi | null;
+	apiOrigin: string;
 	initialItem: InventoryEntry | null;
 	sessionError: string | null;
-  onCreated: (result: RegistrationResult) => void;
+	onCreated: (result: RegistrationResult) => void;
 	onRetrySession: () => void;
 };
 
@@ -29,6 +33,7 @@ export type RegistrationResult = {
 
 export function ListingRegistrationScreen({
 	api,
+	apiOrigin,
 	initialItem,
 	sessionError,
 	onCreated,
@@ -98,6 +103,11 @@ export function ListingRegistrationScreen({
 	);
 	const selectedEntry =
 		eligibleInventory.find((entry) => entry.item.id === itemId) ?? null;
+
+	const selectedOutfitIndex = outfits.findIndex((outfit) => outfit.assetId === outfitAssetId);
+	const itemImage = selectedEntry ? itemArtUrl(selectedEntry.item, apiOrigin) : null;
+	const outfitImage = outfitArtUrl(outfits[selectedOutfitIndex]?.imageUrl ?? null, apiOrigin);
+	const exchangeItem = catalog.find((item) => item.id === exchangeItemId);
 
 	const submit = async (event: FormEvent) => {
 		event.preventDefault();
@@ -186,95 +196,126 @@ export function ListingRegistrationScreen({
 		<form
 			className="screen registration-form compact-registration"
 			onSubmit={submit}>
-			<section className="surface-card registration-intro">
-				<h1>다음 여행자에게 건네볼까?</h1>
-				<p>사연을 쓰지 않아도 코디의 분위기를 담아 소개할 수 있어.</p>
+			<section className="surface-card lumi-dialogue registration-guide">
+				<img className="lumi-portrait" src="/images/lumi-dialogue.png" alt="" />
+				<div className="lumi-speech">
+					<h1>루미</h1>
+					<p>어떤 물건을 맡겨볼래? 코디나 사연도 들려주면 다음 여행자에게 소개해 줄게.</p>
+				</div>
 			</section>
 
-			<label className="field-label">
-				맡길 물건 (1개)
-				<select
-					value={itemId}
-					onChange={(event) => setItemId(event.target.value)}
-					disabled={eligibleInventory.length === 0}>
-					{eligibleInventory.length === 0 ? (
-						<option value="">등록 가능한 물건 없음</option>
-					) : (
-						eligibleInventory.map((entry) => (
-							<option value={entry.item.id} key={entry.item.id}>
-								{entry.item.name} · 보유 {entry.quantity}개
-							</option>
-						))
-					)}
-				</select>
-			</label>
+			<fieldset className="registration-panel">
+				<legend>✦ 가방에 맡길 물건</legend>
+				<div className="registration-item-field">
+					<RegistrationPreview imageUrl={itemImage} />
+					<label className="field-label">
+						맡길 물건 (1개)
+						<select
+							value={itemId}
+							onChange={(event) => setItemId(event.target.value)}
+							disabled={eligibleInventory.length === 0}>
+							{eligibleInventory.length === 0 ? (
+								<option value="">등록 가능한 물건 없음</option>
+							) : (
+								eligibleInventory.map((entry) => (
+									<option value={entry.item.id} key={entry.item.id}>
+										{entry.item.name} · 보유 {entry.quantity}개
+									</option>
+								))
+							)}
+						</select>
+					</label>
+				</div>
+			</fieldset>
 
-			<label className="field-label">
-				공개할 코디 분위기
-				<select
-					value={outfitAssetId}
-					onChange={(event) => {
-						setOutfitAssetId(event.target.value);
-						if (!event.target.value) setIncludeOutfitTraits(false);
-					}}>
-					<option value="">코디 선택 안 함</option>
-					{outfits.map((outfit, index) => (
-						<option value={outfit.assetId} key={outfit.assetId}>
-							코디 {index + 1} · {outfit.assetId}
-						</option>
-					))}
-				</select>
-			</label>
-
-			<label className="field-label">
-				한 줄 사연 (선택)
-				<textarea
-					value={story}
-					maxLength={120}
-					rows={3}
-					placeholder="비워두어도 괜찮아요. 코디의 분위기로 소개할게요."
-					onChange={(event) => setStory(event.target.value)}
-				/>
-			</label>
-
-			<label className="field-label">
-				판매 가격 (데모 재화, 선택)
-				<input
-					type="number"
-					min="1"
-					max="9999"
-					inputMode="numeric"
-					value={purchasePrice}
-					onChange={(event) => setPurchasePrice(event.target.value)}
-				/>
-			</label>
-
-			<label className="field-label">
-				교환으로 받을 물건
-				<select value={exchangeItemId} onChange={(event) => setExchangeItemId(event.target.value)}>
-					<option value="">교환 없이 등록</option>
-					{catalog.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
-				</select>
-			</label>
-			{exchangeItemId && (
-				<label className="field-label">
-					교환으로 받을 수량
-					<input type="number" min="1" step="1" inputMode="numeric" required value={exchangeQuantity} onChange={(event) => setExchangeQuantity(event.target.value)} />
+			<fieldset className="registration-panel">
+				<legend>✦ 물건에 담을 이야기</legend>
+				<div className="registration-item-field">
+					<RegistrationPreview imageUrl={outfitImage} outfit />
+					<label className="field-label">
+						소개에 사용할 코디
+						<select
+							value={outfitAssetId}
+							onChange={(event) => {
+								setOutfitAssetId(event.target.value);
+								if (!event.target.value) setIncludeOutfitTraits(false);
+							}}>
+							<option value="">코디 선택 안 함</option>
+							{outfits.map((outfit, index) => (
+								<option value={outfit.assetId} key={outfit.assetId}>
+									코디 {index + 1}
+								</option>
+							))}
+						</select>
+					</label>
+				</div>
+				<label className="registration-consent">
+					<input
+						type="checkbox"
+						checked={includeOutfitTraits}
+						disabled={!outfitAssetId}
+						onChange={(event) => setIncludeOutfitTraits(event.target.checked)}
+					/>
+					선택한 코디 특징으로 소개 초안 만들기
 				</label>
-			)}
+				<label className="field-label">
+					<span className="registration-field-heading">
+						한 줄 사연 (선택)
+						<span aria-hidden="true">{story.length}/120</span>
+					</span>
+					<textarea
+						value={story}
+						maxLength={120}
+						rows={3}
+						placeholder="이 물건을 어떤 코디에 즐겨 썼어?"
+						onChange={(event) => setStory(event.target.value)}
+					/>
+				</label>
+			</fieldset>
 
-			<label className="registration-consent">
-				<input
-					type="checkbox"
-					checked={includeOutfitTraits}
-					disabled={!outfitAssetId}
-					onChange={(event) =>
-						setIncludeOutfitTraits(event.target.checked)
-					}
-				/>
-				선택한 코디 특징으로 소개 초안 만들기
-			</label>
-
+			<fieldset className="registration-panel">
+				<legend>✦ 거래 조건</legend>
+				<label className="field-label">
+					판매 가격 (선택)
+					<span className="registration-price">
+						<input
+							type="number"
+							min="1"
+							max="9999"
+							inputMode="numeric"
+							value={purchasePrice}
+							onChange={(event) => setPurchasePrice(event.target.value)}
+						/>
+						<span>재화</span>
+					</span>
+				</label>
+				<div className="registration-item-field">
+					<RegistrationPreview imageUrl={exchangeItem ? itemArtUrl(exchangeItem, apiOrigin) : null} />
+					<label className="field-label">
+						교환으로 받을 물건
+						<select value={exchangeItemId} onChange={(event) => setExchangeItemId(event.target.value)}>
+							<option value="">교환 없이 등록</option>
+							{catalog.map((item) => (
+								<option key={item.id} value={item.id}>{item.name}</option>
+							))}
+						</select>
+					</label>
+				</div>
+				{exchangeItemId && (
+					<label className="field-label">
+						교환으로 받을 수량
+						<input
+							type="number"
+							min="1"
+							step="1"
+							inputMode="numeric"
+							required
+							value={exchangeQuantity}
+							onChange={(event) => setExchangeQuantity(event.target.value)}
+						/>
+					</label>
+				)}
+			</fieldset>
 			{formError && (
 				<p className="form-error" role="alert">
 					{formError}
@@ -289,10 +330,17 @@ export function ListingRegistrationScreen({
 					: '상인의 소개 만들어보기'}
 			</button>
 			<small className="registration-notice">
-				입력한 사연은 등록 초안에 저장되며, 최종 공개 전에 다시 확인하고
-				수정할 수 있습니다.
+				소개와 공개 범위는 다음 화면에서 다시 확인할 수 있어요.
 			</small>
 		</form>
+	);
+}
+
+function RegistrationPreview({ imageUrl, outfit = false }: { imageUrl: string | null; outfit?: boolean }) {
+	return (
+		<span className={`registration-preview${outfit ? ' outfit' : ''}`} aria-hidden="true">
+			{imageUrl ? <img src={imageUrl} alt="" /> : '✧'}
+		</span>
 	);
 }
 
