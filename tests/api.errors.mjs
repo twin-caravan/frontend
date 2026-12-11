@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { once } from "node:events";
 import { createServer } from "node:http";
 
-import { createCaravanApi } from "../src/caravan-api.mjs";
+import { createCaravanApi } from "../src/caravan-api.ts";
 
 const server = createServer((_request, response) => {
   response.writeHead(502, { "Content-Type": "text/html" });

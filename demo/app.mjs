@@ -1,4 +1,4 @@
-import { createCaravanApi } from "../src/caravan-api.mjs";
+import { createCaravanApi } from "../src/caravan-api.ts";
 
 const element = (id) => document.getElementById(id);
 const show = (id, visible) => (element(id).hidden = !visible);

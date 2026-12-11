@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { AppHeader } from "../components/AppHeader";
 import { ActivityHistoryScreen } from "../screens/ActivityHistoryScreen";
 import { BottomNav } from "../components/BottomNav";
-import { createCaravanApi } from "../caravan-api.mjs";
+import { createCaravanApi } from "../caravan-api";
 import { ConnectionMessageScreen } from "../screens/ConnectionMessageScreen";
 import { ItemDetailScreen } from "../screens/ItemDetailScreen";
 import { MerchantBagScreen } from "../screens/MerchantBagScreen";
@@ -20,9 +20,7 @@ import { loadDraftSession, saveDraftSession } from "../utils/draft-session";
 import { isAbortError, marketplaceErrorMessage } from "../utils/api-errors";
 
 const API_ORIGIN = import.meta.env.VITE_API_ORIGIN ?? "http://127.0.0.1:8080";
-const makeApi = createCaravanApi as (options: { origin?: string; token?: string; onUnauthorized?: () => void }) => CaravanApi & {
-  session: (userId: string, options?: { signal?: AbortSignal }) => Promise<{ accessToken: string }>;
-};
+
 
 const BAG_REVEAL_LIMIT = 5;
 
@@ -78,12 +76,12 @@ function DemoSession({ userId, onUserChange }: {
     const controller = new AbortController();
     setApi(null);
     setSessionError(null);
-    makeApi({ origin: API_ORIGIN })
+    createCaravanApi({ origin: API_ORIGIN })
       .session(userId, { signal: controller.signal })
       .then(({ accessToken }: { accessToken: string }) => {
         if (!controller.signal.aborted) {
           sessionRefreshInFlight.current = false;
-          const nextApi = makeApi({ origin: API_ORIGIN, token: accessToken, onUnauthorized: retrySession });
+          const nextApi = createCaravanApi({ origin: API_ORIGIN, token: accessToken, onUnauthorized: retrySession });
           setApi(nextApi);
           nextApi.me({ signal: controller.signal })
             .then((account) => {
