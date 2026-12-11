@@ -1,9 +1,10 @@
-import { FormEvent, useEffect, useMemo, useState } from 'react';
+import { FormEvent, useEffect, useMemo, useRef, useState } from 'react';
 
 import type {
 	CaravanApi,
 	CreateListingRequest,
 	InventoryEntry,
+	Item,
 	Listing,
 	Outfit,
 	OutfitAnalysis
@@ -42,10 +43,17 @@ export function ListingRegistrationScreen({
 	const [outfitAssetId, setOutfitAssetId] = useState('');
 	const [story, setStory] = useState('');
 	const [purchasePrice, setPurchasePrice] = useState('200');
+	const [catalog, setCatalog] = useState<Item[]>([]);
+	const [exchangeItemId, setExchangeItemId] = useState('');
+	const [exchangeQuantity, setExchangeQuantity] = useState('1');
 	const [includeOutfitTraits, setIncludeOutfitTraits] = useState(false);
 	const [formError, setFormError] = useState<string | null>(null);
 	const [submitting, setSubmitting] = useState(false);
 	const [createdListing, setCreatedListing] = useState<Listing | null>(null);
+
+	const submission = useRef<AbortController | null>(null);
+
+	useEffect(() => () => submission.current?.abort(), []);
 
 	useEffect(() => {
 		if (!api) return;
@@ -54,9 +62,12 @@ export function ListingRegistrationScreen({
 		setLoadError(null);
 		Promise.all([
 			api.inventory({ signal: controller.signal }),
-			api.outfits({ signal: controller.signal })
+			api.outfits({ signal: controller.signal }),
+			api.catalog({ signal: controller.signal })
 		])
-			.then(([nextInventory, nextOutfits]) => {
+			.then(([nextInventory, nextOutfits, nextCatalog]) => {
+				if (controller.signal.aborted) return;
+				setCatalog(nextCatalog.filter((item) => item.transferable));
 				setInventory(nextInventory);
 				setOutfits(nextOutfits);
 				const eligible = nextInventory.filter(canRegister);
@@ -90,38 +101,48 @@ export function ListingRegistrationScreen({
 
 	const submit = async (event: FormEvent) => {
 		event.preventDefault();
-		if (!api || submitting) return;
+		if (!api || submission.current) return;
 		if (!selectedEntry)
 			return setFormError('등록할 수 있는 물건을 선택해 주세요.');
-		const price = Number(purchasePrice);
-		if (!Number.isInteger(price) || price < 1 || price > 9999)
+		const price = purchasePrice === '' ? null : Number(purchasePrice);
+		if (price !== null && (!Number.isInteger(price) || price < 1 || price > 9999))
 			return setFormError(
 				'판매 가격은 1~9,999 사이의 정수로 입력해 주세요.'
 			);
+		const quantity = Number(exchangeQuantity);
+		if (exchangeItemId && (!Number.isSafeInteger(quantity) || quantity < 1))
+			return setFormError('교환 수량은 1개 이상의 정수로 입력해 주세요.');
+		if (price === null && !exchangeItemId)
+			return setFormError('판매 가격이나 교환할 물건을 설정해 주세요.');
 		if (story.trim().length > 120)
 			return setFormError('사연은 120자 이하로 입력해 주세요.');
 
+		const controller = new AbortController();
+		submission.current = controller;
 		setSubmitting(true);
 		setFormError(null);
 		try {
 			const outfitAnalysis = includeOutfitTraits && outfitAssetId
-				? await api.analyze(outfitAssetId)
+				? await api.analyze(outfitAssetId, { signal: controller.signal })
 				: null;
+			controller.signal.throwIfAborted();
 			const body: CreateListingRequest = {
-			itemId: selectedEntry.item.id,
-			outfitAssetId: outfitAssetId || null,
-			sellerTags: outfitAnalysis?.tags.slice(0, 8) ?? [],
-			sellerStory: story.trim() || null,
-			purchasePrice: price,
-			exchangeCondition: null
+				itemId: selectedEntry.item.id,
+				outfitAssetId: outfitAssetId || null,
+				sellerTags: outfitAnalysis?.tags.slice(0, 8) ?? [],
+				sellerStory: story.trim() || null,
+				purchasePrice: price,
+				exchangeCondition: exchangeItemId ? { itemId: exchangeItemId, quantity } : null
 			};
 			const listing = await api.register(body);
+			if (controller.signal.aborted) return;
 			setCreatedListing(listing);
 			onCreated({ listing, outfitAssetId: outfitAssetId || null, sellerStory: story.trim() || null, analyzeOutfit: includeOutfitTraits, outfitAnalysis });
 		} catch (reason: unknown) {
-			setFormError(registerErrorMessage(reason));
+			if (!controller.signal.aborted) setFormError(registerErrorMessage(reason));
 		} finally {
-			setSubmitting(false);
+			submission.current = null;
+			if (!controller.signal.aborted) setSubmitting(false);
 		}
 	};
 
@@ -217,7 +238,7 @@ export function ListingRegistrationScreen({
 			</label>
 
 			<label className="field-label">
-				판매 가격 (데모 재화)
+				판매 가격 (데모 재화, 선택)
 				<input
 					type="number"
 					min="1"
@@ -227,6 +248,20 @@ export function ListingRegistrationScreen({
 					onChange={(event) => setPurchasePrice(event.target.value)}
 				/>
 			</label>
+
+			<label className="field-label">
+				교환으로 받을 물건
+				<select value={exchangeItemId} onChange={(event) => setExchangeItemId(event.target.value)}>
+					<option value="">교환 없이 등록</option>
+					{catalog.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+				</select>
+			</label>
+			{exchangeItemId && (
+				<label className="field-label">
+					교환으로 받을 수량
+					<input type="number" min="1" step="1" inputMode="numeric" required value={exchangeQuantity} onChange={(event) => setExchangeQuantity(event.target.value)} />
+				</label>
+			)}
 
 			<label className="registration-consent">
 				<input
@@ -296,6 +331,6 @@ function RegistrationStatus({
 	);
 }
 function registerErrorMessage(reason: unknown) {
-	if (apiErrorCode(reason) === 'INVALID_TERMS') return '판매 가격을 다시 확인해 주세요.';
+	if (apiErrorCode(reason) === 'INVALID_TERMS') return '판매 가격과 교환 조건을 다시 확인해 주세요.';
 	return marketplaceErrorMessage(reason, '등록 초안을 만들지 못했어요.');
 }

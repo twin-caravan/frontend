@@ -43,12 +43,6 @@ export function TradeConfirmScreen({ api, apiOrigin, initialMode, listing, onBac
   const canExchange = listing.exchangeCondition !== null && availableExchangeQuantity >= listing.exchangeCondition.quantity;
 
   useEffect(() => {
-    if (accountLoading || accountError) return;
-    if (mode === "PURCHASE" && !canPurchase && canExchange) setMode("EXCHANGE");
-    if (mode === "EXCHANGE" && !canExchange && canPurchase) setMode("PURCHASE");
-  }, [accountError, accountLoading, canExchange, canPurchase, mode]);
-
-  useEffect(() => {
     idempotencyKey.current = crypto.randomUUID();
     setAgreed(false);
     setTradeError(null);
@@ -78,7 +72,7 @@ export function TradeConfirmScreen({ api, apiOrigin, initialMode, listing, onBac
 
   return (
     <section className="screen">
-      <SegmentedTabs labels={["교환", "구매"]} active={mode === "EXCHANGE" ? 0 : 1} disabled={[!canExchange, !canPurchase]} onChange={(index) => setMode(index === 0 ? "EXCHANGE" : "PURCHASE")} />
+      <SegmentedTabs labels={["교환", "구매"]} active={mode === "EXCHANGE" ? 0 : 1} disabled={[submitting || !canExchange, submitting || !canPurchase]} onChange={(index) => setMode(index === 0 ? "EXCHANGE" : "PURCHASE")} />
       {accountLoading && <TradeStatus title="거래 조건을 확인하는 중이에요" busy />}
       {accountError && <TradeStatus title="거래 정보를 불러오지 못했어요" description={accountError} onRetry={() => setAccountReloadKey((key) => key + 1)} />}
       {!accountLoading && !accountError && (

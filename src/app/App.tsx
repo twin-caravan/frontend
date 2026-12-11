@@ -23,7 +23,18 @@ const makeApi = createCaravanApi as (options: { origin?: string; token?: string;
   session: (userId: string, options?: { signal?: AbortSignal }) => Promise<{ accessToken: string }>;
 };
 
+type DemoUserId = "u_buyer" | "u_seller";
+
 export function App() {
+  const [userId, setUserId] = useState<DemoUserId>("u_buyer");
+
+  return <DemoSession key={userId} userId={userId} onUserChange={setUserId} />;
+}
+
+function DemoSession({ userId, onUserChange }: {
+  userId: DemoUserId;
+  onUserChange: (userId: DemoUserId) => void;
+}) {
   const [screen, setScreen] = useState<Screen>("merchant");
   const [api, setApi] = useState<CaravanApi | null>(null);
   const [sessionError, setSessionError] = useState<string | null>(null);
@@ -47,13 +58,17 @@ export function App() {
     setApi(null);
     setSessionError(null);
     makeApi({ origin: API_ORIGIN })
-      .session("u_buyer", { signal: controller.signal })
+      .session(userId, { signal: controller.signal })
       .then(({ accessToken }: { accessToken: string }) => {
         if (!controller.signal.aborted) {
           sessionRefreshInFlight.current = false;
           const nextApi = makeApi({ origin: API_ORIGIN, token: accessToken, onUnauthorized: retrySession });
           setApi(nextApi);
-          nextApi.me().then(setUser).catch(() => undefined);
+          nextApi.me({ signal: controller.signal })
+            .then((account) => {
+              if (!controller.signal.aborted) setUser(account);
+            })
+            .catch(() => undefined);
         }
       })
       .catch((reason: unknown) => {
@@ -62,7 +77,7 @@ export function App() {
         setSessionError(marketplaceErrorMessage(reason, "상인에게 연결하지 못했어요."));
       });
     return () => controller.abort();
-  }, [retrySession, sessionKey]);
+  }, [retrySession, sessionKey, userId]);
   const openDetail = (listing: Listing) => {
     setSelectedListing(listing);
     setCompletedTrade(null);
@@ -76,14 +91,14 @@ export function App() {
   };
   const openTrade = (mode: TradeMode) => {
     setTradeMode(mode);
-    setScreen("trade");
+    setScreen("connection");
   };
   const goBack = () => {
     const previous: Partial<Record<Screen, Screen>> = {
       bag: "merchant",
       detail: "bag",
       connection: "detail",
-      trade: "detail",
+      trade: "connection",
       complete: "bag",
       wardrobe: "merchant",
       registration: "wardrobe",
@@ -112,6 +127,13 @@ export function App() {
   return (
     <div className={`app-shell${screen === "wardrobe" ? " wardrobe-layout" : ""}${screen === "activity-history" ? " activity-layout" : ""}`}>
       <AppHeader title={titles[screen]} balance={user?.balance ?? 0} onBack={screen === "merchant" ? undefined : goBack} />
+      <label className="demo-account">
+        데모 계정
+        <select value={userId} onChange={(event) => onUserChange(event.target.value === "u_seller" ? "u_seller" : "u_buyer")}>
+          <option value="u_buyer">구매자</option>
+          <option value="u_seller">판매자</option>
+        </select>
+      </label>
       <main className="app-content">
         {screen === "merchant" && <MerchantHomeScreen onOpenBag={() => setScreen("bag")} />}
         {screen === "bag" && (
@@ -137,11 +159,11 @@ export function App() {
             api={api}
             apiOrigin={API_ORIGIN}
             listing={selectedListing}
-            onContinue={() => openTrade("PURCHASE")}
+            onContinue={() => setScreen("trade")}
           />
         )}
         {screen === "trade" && api && selectedListing && (
-          <TradeConfirmScreen api={api} apiOrigin={API_ORIGIN} initialMode={tradeMode} listing={selectedListing} onBack={() => setScreen("detail")} onComplete={finishTrade} />
+          <TradeConfirmScreen api={api} apiOrigin={API_ORIGIN} initialMode={tradeMode} listing={selectedListing} onBack={() => setScreen("connection")} onComplete={finishTrade} />
         )}
         {screen === "complete" && completedTrade && (
           <TradeCompleteScreen

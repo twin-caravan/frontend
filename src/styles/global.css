@@ -680,3 +680,17 @@ button {
 		padding: 18px;
 	}
 }
+
+.demo-account {
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 0.5rem;
+	padding: 0.5rem 1rem;
+	font-size: 0.875rem;
+}
+
+.demo-account select {
+	font: inherit;
+	color: inherit;
+}
