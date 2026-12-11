@@ -119,7 +119,6 @@ export function TradeConfirmScreen({ api, apiOrigin, initialMode, listing, onBac
           <button className="primary-button" type="button" onClick={submit} disabled={!agreed || !selectedAvailable || submitting}>{submitting ? "거래를 확정하는 중…" : mode === "PURCHASE" ? "모의 구매 확정하기" : "교환 확정하기"}</button>
           {tradeError && <button className="secondary-button trade-retry" type="button" onClick={submit} disabled={!agreed || submitting}>같은 요청 다시 시도</button>}
           <button className="secondary-button trade-back" type="button" onClick={onBack} disabled={submitting}>돌아가기</button>
-          <small className="trade-demo-notice">실제 결제·게임 아이템 이전 없음 · 이 브라우저의 데모 데이터만 변경됩니다.</small>
         </>
       )}
     </section>

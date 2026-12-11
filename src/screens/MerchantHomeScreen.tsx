@@ -22,9 +22,6 @@ export function MerchantHomeScreen({ onOpenBag }: { onOpenBag: () => void }) {
 					<span aria-hidden="true">♧</span> 상인의 가방 열기
 				</button>
 			</div>
-			<small className="demo-notice">
-				데모 환경 · 실제 결제는 진행되지 않아요
-			</small>
 		</section>
 	);
 }

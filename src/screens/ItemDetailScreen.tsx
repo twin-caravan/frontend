@@ -132,9 +132,6 @@ export function ItemDetailScreen({
 									{listing.seller.tags.map((tag) => <Tag key={tag}>{tag}</Tag>)}
 								</div>
 							)}
-							<p className="previous-outfit-copy">
-								데모용 가상 사용자 아바타 코디입니다. 실제 연동 시 이전 주인이 공개에 동의한 코디 특징만 안내하게 표시됩니다.
-							</p>
 						</>
 					) : (
 						<div className="previous-outfit-empty" role="status">

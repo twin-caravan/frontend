@@ -120,12 +120,6 @@ button {
 }
 .previous-outfit-heading { margin: 12px 0 0; color: #92739f; font-size: .82rem; }
 .previous-outfit-tags { justify-content: center; }
-.previous-outfit-copy {
-	margin: 8px 0 0;
-	color: #80658b;
-	font-size: .78rem;
-	line-height: 1.65;
-}
 .previous-outfit-empty {
 	display: grid;
 	justify-items: center;
@@ -332,10 +326,6 @@ button {
 	box-shadow: 0 6px 16px rgb(56 158 116 / 20%);
 	cursor: pointer;
 }
-.demo-notice {
-	padding: 0 2px;
-	color: #9a76aa;
-}
 .connection-heading {
 	text-align: center;
 }
@@ -478,7 +468,6 @@ button {
 	margin-top: -6px;
 }
 .trade-back { color: white; background: linear-gradient(135deg, #bc83e7, #9857d6); border: 0; font-weight: 800; }
-.trade-demo-notice { display: block; padding: 0 3px; color: #a080ad; line-height: 1.5; }
 .wardrobe-heading h1 { margin: 0 0 12px; font-size: 1.2rem; }
 .wardrobe-heading p:last-child { margin-bottom: 0; color: #745b80; line-height: 1.6; }
 .wardrobe-screen { align-content: start; }
@@ -710,7 +699,6 @@ button {
 	border: 2px solid #fff;
 }
 .merchant-welcome-card .merchant-bag-button { margin-top: 16px; }
-.merchant-home .demo-notice { margin-top: 10px; }
 .merchant-bag-button,
 .item-detail-screen .primary-button,
 .trade-confirm-screen .primary-button {
@@ -818,7 +806,6 @@ button {
 	}
 	.merchant-hero { height: clamp(390px, 66vh, 590px); }
 	.merchant-welcome-card { margin: 0; }
-	.merchant-home .demo-notice { grid-column: 2; margin: 0; text-align: center; }
 	.item-grid, .wardrobe-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 	.item-detail-screen {
 		grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
