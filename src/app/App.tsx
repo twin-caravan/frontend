@@ -7,7 +7,8 @@ import { ConnectionMessageScreen } from "../screens/ConnectionMessageScreen";
 import { ItemDetailScreen } from "../screens/ItemDetailScreen";
 import { MerchantBagScreen } from "../screens/MerchantBagScreen";
 import { MerchantHomeScreen } from "../screens/MerchantHomeScreen";
-import { ListingRegistrationScreen } from "../screens/ListingRegistrationScreen";
+import { ListingRegistrationScreen, type RegistrationResult } from "../screens/ListingRegistrationScreen";
+import { StoryPublishingScreen } from "../screens/StoryPublishingScreen";
 import { TradeCompleteScreen } from "../screens/TradeCompleteScreen";
 import { TradeConfirmScreen, type TradeCompletion } from "../screens/TradeConfirmScreen";
 import { WardrobeScreen } from "../screens/WardrobeScreen";
@@ -28,8 +29,7 @@ export function App() {
   const [completedTrade, setCompletedTrade] = useState<TradeCompletion | null>(null);
   const [tradeMode, setTradeMode] = useState<TradeMode>("PURCHASE");
   const [selectedInventoryItem, setSelectedInventoryItem] = useState<InventoryEntry | null>(null);
-  const [draftListing, setDraftListing] = useState<Listing | null>(null);
-  const [includeOutfitInDraft, setIncludeOutfitInDraft] = useState(false);
+  const [registrationResult, setRegistrationResult] = useState<RegistrationResult | null>(null);
   const [sessionKey, setSessionKey] = useState(0);
 
   useEffect(() => {
@@ -77,6 +77,7 @@ export function App() {
       complete: "bag",
       wardrobe: "merchant",
       registration: "wardrobe",
+      "story-publishing": "registration",
     };
     const target = previous[screen];
     if (target) setScreen(target);
@@ -91,6 +92,7 @@ export function App() {
     complete: "거래 완료",
     wardrobe: "내 옷장",
     registration: "물건에 취향 담기",
+    "story-publishing": "소개와 공개",
   };
 
   return (
@@ -139,7 +141,10 @@ export function App() {
           <WardrobeScreen api={api} apiOrigin={API_ORIGIN} sessionError={sessionError} selectedItemId={selectedInventoryItem?.item.id ?? null} onRetrySession={retrySession} onSelectItem={setSelectedInventoryItem} onStartRegistration={() => setScreen("registration")} />
         )}
         {screen === "registration" && (
-          <ListingRegistrationScreen api={api} initialItem={selectedInventoryItem} sessionError={sessionError} onRetrySession={retrySession} onCreated={(listing, includeOutfitTraits) => { setDraftListing(listing); setIncludeOutfitInDraft(includeOutfitTraits); }} />
+          <ListingRegistrationScreen api={api} initialItem={selectedInventoryItem} sessionError={sessionError} onRetrySession={retrySession} onCreated={(result) => { setRegistrationResult(result); setScreen("story-publishing"); }} />
+        )}
+        {screen === "story-publishing" && api && registrationResult && (
+          <StoryPublishingScreen api={api} registration={registrationResult} onPublished={(listing) => { setRegistrationResult((current) => current ? { ...current, listing } : current); }} />
         )}
       </main>
       <BottomNav current={screen} onNavigate={setScreen} />

@@ -73,6 +73,27 @@ export type CreateListingRequest = {
   exchangeCondition: { itemId: string; quantity: number } | null;
 };
 
+export type StoryDraft = {
+  draftId: string;
+  listingRevision: number;
+  intro: string;
+  usedTags: string[];
+  generationMode: "MODEL" | "TEMPLATE";
+  warnings: string[];
+  includesSellerStory: boolean;
+};
+
+export type PublishListingRequest = {
+  draftId: string;
+  expectedRevision: number;
+  intro: string;
+  consent: {
+    publishIntro: boolean;
+    publishAvatar: boolean;
+    publishSellerStory: boolean;
+  };
+};
+
 export type CaravanApi = {
   listings: (options?: { limit?: number; cursor?: string; signal?: AbortSignal }) => Promise<{
     items: Listing[];
@@ -91,6 +112,8 @@ export type CaravanApi = {
   ) => Promise<ConnectionResponse>;
   trade: (body: { listingId: string; mode: TradeMode }, key: string) => Promise<Trade>;
   register: (body: CreateListingRequest) => Promise<Listing>;
+  draft: (id: string, body: { expectedRevision: number; includeSellerStory: boolean }) => Promise<StoryDraft>;
+  publish: (id: string, body: PublishListingRequest) => Promise<Listing>;
   assetUrl: (path: string | null) => string | null;
 };
 

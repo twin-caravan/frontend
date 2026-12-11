@@ -5,15 +5,24 @@ import type {
 	CreateListingRequest,
 	InventoryEntry,
 	Listing,
-	Outfit
+	Outfit,
+	OutfitAnalysis
 } from '../types/marketplace';
 
 type Props = {
 	api: CaravanApi | null;
 	initialItem: InventoryEntry | null;
 	sessionError: string | null;
-	onCreated: (listing: Listing, includeOutfitTraits: boolean) => void;
+  onCreated: (result: RegistrationResult) => void;
 	onRetrySession: () => void;
+};
+
+export type RegistrationResult = {
+  listing: Listing;
+  outfitAssetId: string | null;
+  sellerStory: string | null;
+  analyzeOutfit: boolean;
+  outfitAnalysis: OutfitAnalysis | null;
 };
 
 export function ListingRegistrationScreen({
@@ -99,21 +108,23 @@ export function ListingRegistrationScreen({
 		if (story.trim().length > 120)
 			return setFormError('사연은 120자 이하로 입력해 주세요.');
 
-		const body: CreateListingRequest = {
-			itemId: selectedEntry.item.id,
-			outfitAssetId: outfitAssetId || null,
-			sellerTags: [],
-			sellerStory: story.trim() || null,
-			purchasePrice: price,
-			exchangeCondition: null
-		};
-
 		setSubmitting(true);
 		setFormError(null);
 		try {
+			const outfitAnalysis = includeOutfitTraits && outfitAssetId
+				? await api.analyze(outfitAssetId)
+				: null;
+			const body: CreateListingRequest = {
+			itemId: selectedEntry.item.id,
+			outfitAssetId: outfitAssetId || null,
+			sellerTags: outfitAnalysis?.tags.slice(0, 8) ?? [],
+			sellerStory: story.trim() || null,
+			purchasePrice: price,
+			exchangeCondition: null
+			};
 			const listing = await api.register(body);
 			setCreatedListing(listing);
-			onCreated(listing, includeOutfitTraits);
+			onCreated({ listing, outfitAssetId: outfitAssetId || null, sellerStory: story.trim() || null, analyzeOutfit: includeOutfitTraits, outfitAnalysis });
 		} catch (reason: unknown) {
 			setFormError(registerErrorMessage(reason));
 		} finally {
