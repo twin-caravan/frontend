@@ -1174,3 +1174,40 @@ button {
 	color: #6d6077;
 }
 .reveal-card:disabled .reveal-card-seal { background: #8b789a; }
+
+.surface-card.lumi-dialogue {
+	display: grid;
+	grid-template-columns: clamp(86px, 27vw, 176px) minmax(0, 1fr);
+	align-items: center;
+	gap: clamp(8px, 2vw, 24px);
+	padding: 12px clamp(10px, 3vw, 24px);
+	background: radial-gradient(ellipse at 12% 55%, #fff1da, transparent 46%),
+		linear-gradient(130deg, #ead2fa, #f7ecff);
+}
+.lumi-portrait {
+	display: block;
+	width: 100%;
+	align-self: end;
+	filter: drop-shadow(0 5px 8px #68448032);
+}
+.lumi-dialogue-content { display: grid; justify-items: start; gap: 8px; }
+.lumi-speech {
+	position: relative;
+	padding: clamp(10px, 2vw, 18px);
+	border-radius: 18px;
+	background: #fffaff;
+	box-shadow: 0 3px 9px #6f45921f;
+}
+.lumi-speech::before {
+	position: absolute;
+	top: 24px;
+	left: -7px;
+	width: 14px;
+	height: 14px;
+	background: inherit;
+	transform: rotate(45deg);
+	content: "";
+}
+.lumi-speech h2 { position: relative; margin: 0 0 4px; color: #63398f; font-size: 1rem; }
+.lumi-speech p { position: relative; margin: 0; line-height: 1.55; overflow-wrap: anywhere; }
+.lumi-dialogue .bag-reveal-count { font-size: .82rem; }
