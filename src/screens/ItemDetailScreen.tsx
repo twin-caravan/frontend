@@ -24,6 +24,7 @@ export function ItemDetailScreen({
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState<string | null>(null);
 	const [reloadKey, setReloadKey] = useState(0);
+	const [activeTab, setActiveTab] = useState(0);
 
 	useEffect(() => {
 		const controller = new AbortController();
@@ -71,10 +72,17 @@ export function ItemDetailScreen({
 	const imageUrl = listing.item.imageUrl
 		? new URL(listing.item.imageUrl, apiOrigin).href
 		: null;
+	const sellerAvatarUrl = listing.seller.avatarUrl
+		? new URL(listing.seller.avatarUrl, apiOrigin).href
+		: null;
 
 	return (
 		<section className="screen">
-			<SegmentedTabs labels={['물건 소개', '이전 주인의 코디']} />
+			<SegmentedTabs
+				labels={['물건 소개', '이전 주인의 코디']}
+				active={activeTab}
+				onChange={setActiveTab}
+			/>
 			<div className="detail-image">
 				{imageUrl ? (
 					<img src={imageUrl} alt={listing.item.name} />
@@ -82,20 +90,49 @@ export function ItemDetailScreen({
 					<span aria-hidden="true">🎁</span>
 				)}
 			</div>
-			<article className="surface-card">
-				<h2>루미 &amp; 로아가 전하는 분위기</h2>
-				<p>
-					{listing.story?.intro ??
-						'아직 이 물건에 담긴 이야기가 없어요.'}
-				</p>
-				{listing.seller.tags.length > 0 && (
-					<div className="tag-row">
-						{listing.seller.tags.map((tag) => (
-							<Tag key={tag}>{tag}</Tag>
-						))}
-					</div>
-				)}
-			</article>
+			{activeTab === 0 ? (
+				<article className="surface-card">
+					<h2>루미 &amp; 로아가 전하는 분위기</h2>
+					<p>
+						{listing.story?.intro ??
+							'아직 이 물건에 담긴 이야기가 없어요.'}
+					</p>
+					{listing.seller.tags.length > 0 && (
+						<div className="tag-row">
+							{listing.seller.tags.map((tag) => (
+								<Tag key={tag}>{tag}</Tag>
+							))}
+						</div>
+					)}
+				</article>
+			) : (
+				<article className="surface-card previous-outfit-panel">
+					{sellerAvatarUrl ? (
+						<>
+							<div className="previous-outfit-avatar">
+								<img src={sellerAvatarUrl} alt={`${listing.seller.nickname}의 공개 코디`} />
+							</div>
+							<strong>{listing.seller.nickname}</strong>
+							<span className="previous-outfit-label">이 물건을 남긴 여행자</span>
+							<p className="previous-outfit-heading">공개 동의한 코디의 특징</p>
+							{listing.seller.tags.length > 0 && (
+								<div className="tag-row previous-outfit-tags">
+									{listing.seller.tags.map((tag) => <Tag key={tag}>{tag}</Tag>)}
+								</div>
+							)}
+							<p className="previous-outfit-copy">
+								데모용 가상 사용자 아바타 코디입니다. 실제 연동 시 이전 주인이 공개에 동의한 코디 특징만 안내하게 표시됩니다.
+							</p>
+						</>
+					) : (
+						<div className="previous-outfit-empty" role="status">
+							<span aria-hidden="true">✦</span>
+							<strong>공개된 코디가 없어요</strong>
+							<p>이전 주인이 공개에 동의한 정보만 보여드려요.</p>
+						</div>
+					)}
+				</article>
+			)}
 			<div className="action-row">
 				<button
 					className="secondary-button"
