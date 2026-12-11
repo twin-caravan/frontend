@@ -166,7 +166,7 @@ export function ConnectionMessageScreen({ api, apiOrigin, listing, onContinue }:
           <div className="tag-row">
             {analysis.tags.map((tag) => <Tag key={tag}>{tag}</Tag>)}
           </div>
-          <blockquote>“{connection.connection}”</blockquote>
+          <blockquote aria-live="polite">“{connection.connection}”</blockquote>
           {connection.generationMode === "TEMPLATE" && (
             <GenerationFallbackNotice />
           )}

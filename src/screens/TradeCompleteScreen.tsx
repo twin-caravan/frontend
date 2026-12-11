@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
 
+import { itemArtUrl } from "../utils/item-art";
+
 import type { CaravanApi, Listing, Trade, User } from "../types/marketplace";
 
-type Props = { api: CaravanApi | null; onAccountRefresh: (user: User) => void; listing: Listing; sentItemName: string | null; trade: Trade; onReturn: () => void };
+type Props = { apiOrigin: string; api: CaravanApi | null; onAccountRefresh: (user: User) => void; listing: Listing; sentItemName: string | null; trade: Trade; onReturn: () => void };
 
-export function TradeCompleteScreen({ api, onAccountRefresh, listing, sentItemName, trade, onReturn }: Props) {
+export function TradeCompleteScreen({ apiOrigin, api, onAccountRefresh, listing, sentItemName, trade, onReturn }: Props) {
   const [refreshError, setRefreshError] = useState(false);
   const [attempt, setAttempt] = useState(0);
 
@@ -21,10 +23,17 @@ export function TradeCompleteScreen({ api, onAccountRefresh, listing, sentItemNa
       });
     return () => controller.abort();
   }, [api, onAccountRefresh, attempt]);
+
+  const image = itemArtUrl(listing.item, apiOrigin);
+
   return (
     <section className="screen centered-screen">
       <div className="surface-card trade-complete-card">
-        <div className="complete-icon">✦</div>
+        <div className="trade-reward" aria-hidden="true">
+          <span className="trade-reward-sparkle">✦</span>
+          {image ? <img src={image} alt="" /> : <span className="complete-icon">✦</span>}
+          <span className="trade-reward-sparkle">✧</span>
+        </div>
         <p className="eyebrow">{trade.mode === "PURCHASE" ? "구매 완료" : "교환 완료"}</p>
         <h1>새로운 이야기가 시작됐어!</h1>
         <p><strong>{listing.item.name} {trade.receivedQuantity}개</strong>를 받았어요.</p>
