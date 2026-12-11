@@ -2,14 +2,14 @@ import { useEffect, useState } from 'react';
 
 import { SegmentedTabs } from '../components/SegmentedTabs';
 import { Tag } from '../components/Tag';
-import type { CaravanApi, Listing } from '../types/marketplace';
+import type { CaravanApi, Listing, TradeMode } from '../types/marketplace';
 
 type ItemDetailScreenProps = {
 	api: CaravanApi;
 	apiOrigin: string;
 	listingId: string;
 	initialListing: Listing | null;
-	onTrade: () => void;
+	onTrade: (mode: TradeMode) => void;
 };
 
 export function ItemDetailScreen({
@@ -107,14 +107,14 @@ export function ItemDetailScreen({
 				<button
 					className="secondary-button"
 					type="button"
-					onClick={onTrade}
+					onClick={() => onTrade('EXCHANGE')}
 					disabled={!listing.exchangeCondition}>
 					교환하기
 				</button>
 				<button
 					className="primary-button"
 					type="button"
-					onClick={onTrade}
+					onClick={() => onTrade('PURCHASE')}
 					disabled={listing.purchasePrice === null}>
 					구매하기
 				</button>

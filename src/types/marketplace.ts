@@ -9,7 +9,7 @@ export type Item = {
 export type Listing = {
   id: string;
   item: Item;
-  status: "ACTIVE" | "SOLD" | "DRAFT" | "CANCELLED";
+  status: "ACTIVE" | "SOLD" | "DRAFT" | "CANCELLED" | "EXPIRED";
   revision: number;
   seller: {
     nickname: string;
@@ -49,12 +49,29 @@ export type ConnectionResponse = {
   warnings: string[];
 };
 
+export type User = { id: string; nickname: string; balance: number; currency: "DEMO_COIN" };
+export type InventoryEntry = { item: Item; quantity: number; reservedQuantity: number };
+export type TradeMode = "PURCHASE" | "EXCHANGE";
+export type Trade = {
+  id: string;
+  listingId: string;
+  mode: TradeMode;
+  status: "COMPLETED";
+  receivedItemId: string;
+  receivedQuantity: number;
+  paidCoins: number;
+  sentItems: Array<{ itemId: string; quantity: number }>;
+  createdAt: string;
+};
+
 export type CaravanApi = {
   listings: (options?: { limit?: number; cursor?: string; signal?: AbortSignal }) => Promise<{
     items: Listing[];
     nextCursor: string | null;
   }>;
   listing: (id: string, options?: { signal?: AbortSignal }) => Promise<Listing>;
+  me: (options?: { signal?: AbortSignal }) => Promise<User>;
+  inventory: (options?: { signal?: AbortSignal }) => Promise<InventoryEntry[]>;
   outfits: (options?: { signal?: AbortSignal }) => Promise<Outfit[]>;
   analyze: (assetId: string, options?: { signal?: AbortSignal }) => Promise<OutfitAnalysis>;
   connection: (
@@ -62,6 +79,7 @@ export type CaravanApi = {
     body: { buyerTags: string[]; request: string },
     options?: { signal?: AbortSignal },
   ) => Promise<ConnectionResponse>;
+  trade: (body: { listingId: string; mode: TradeMode }, key: string) => Promise<Trade>;
   assetUrl: (path: string | null) => string | null;
 };
 
