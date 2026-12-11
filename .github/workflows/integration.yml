@@ -16,12 +16,12 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: twin-caravan/backend
-          ref: 93e5534d05c7fecda1df89d44ccb73c1bae37bd4
+          ref: 224116ef000f272b3855781ff5e50a092c979844
           path: backend
       - uses: actions/checkout@v4
         with:
           repository: twin-caravan/ai
-          ref: cd5a20e6cd7afa35893e71f0f668a38a42f1150d
+          ref: 73ac56690336e2122ca46c836e2365e1f6a3c36c
           path: ai
       - uses: actions/setup-python@v5
         with:
@@ -29,6 +29,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - run: npm ci
+        working-directory: frontend
+      - run: npm run build
+        working-directory: frontend
       - run: python -m pip install -r backend/requirements.txt -r ai/requirements.txt
-      - run: npx --yes prettier@3.6.2 --check frontend/src/*.mjs frontend/tests/*.mjs frontend/demo/*
+      - run: npx --yes prettier@3.6.2 --check frontend/src/caravan-api.ts frontend/tests/*.mjs frontend/demo/*
       - run: CARAVAN_PYTHON="$(command -v python)" bash frontend/tests/run-integration.sh

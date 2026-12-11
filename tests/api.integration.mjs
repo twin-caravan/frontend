@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 
-import { createCaravanApi } from "../src/caravan-api.mjs";
+import { createCaravanApi } from "../src/caravan-api.ts";
 
 const guest = createCaravanApi();
 const browserOrigin = "http://localhost:5173";
