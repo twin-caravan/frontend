@@ -93,18 +93,20 @@ export function MerchantBagScreen({
 
 	return (
 		<section className="screen">
-			<div className="surface-card">
-				<h2>루미의 한마디</h2>
-				<p className="bag-reveal-count" role="status">
-					{remainingReveals > 0
-						? `남은 열기 기회 ${remainingReveals}회`
-						: '열기 기회를 모두 썼어요. 이미 연 물건은 다시 볼 수 있어요.'}
-				</p>
-				<p>
-					각기 다른 여행자의 취향을 가방에 담아왔어. 마음이 닿는
-					물건을 골라봐.
-				</p>
-			</div>
+			<section className="surface-card lumi-dialogue" aria-labelledby="lumi-dialogue-title">
+				<img className="lumi-portrait" src="/images/lumi-dialogue.png" alt="" />
+				<div className="lumi-dialogue-content">
+					<div className="lumi-speech">
+						<h2 id="lumi-dialogue-title">루미의 한마디</h2>
+						<p>각기 다른 여행자의 취향을 가방에 담아왔어. 마음이 닿는 물건을 골라봐.</p>
+					</div>
+					<p className="bag-reveal-count" role="status">
+						{remainingReveals > 0
+							? `남은 열기 기회 ${remainingReveals}회`
+							: '열기 기회를 모두 썼어요. 이미 연 물건은 다시 볼 수 있어요.'}
+					</p>
+				</div>
+			</section>
 			{!api && !sessionError && (
 				<StatusCard
 					title="가방을 여는 중이에요"
