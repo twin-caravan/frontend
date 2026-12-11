@@ -6,11 +6,11 @@
 
 Node.js 22.18 이상을 사용합니다. 같은 상위 폴더에 `frontend`, [backend](https://github.com/twin-caravan/backend), [ai](https://github.com/twin-caravan/ai)를 클론합니다.
 
-1. 백엔드 README의 환경 설정을 마친 뒤 백엔드에서 `bash scripts/local.sh demo`를 실행합니다.
-2. 여기서 `npm ci`, `npm run dev`를 실행하고 [웹앱](http://127.0.0.1:5173/)을 엽니다.
+1. [백엔드 빠른 시작](https://github.com/twin-caravan/backend#새-클론에서-시작하기)에 따라 Python 의존성을 설치하고 `bash scripts/local.sh demo`를 실행합니다.
+2. 여기서 `npm ci`, `npm run dev -- --strictPort`를 실행하고 [웹앱](http://127.0.0.1:5173/)을 엽니다.
 3. 계정 선택에서 판매자로 등록하고 구매자로 전환해 가방을 열어 봅니다.
 
-기본 API 주소는 `http://127.0.0.1:8080`입니다. 변경할 때는 프론트의 `VITE_API_ORIGIN`과 백엔드의 `FRONTEND_ORIGIN`을 각 서버 주소에 맞춥니다. 실제 Gemini 시연 환경은 백엔드 실행 가이드를 참고하세요.
+기본 API 주소는 `http://127.0.0.1:8080`입니다. 변경할 때는 프론트의 `VITE_API_ORIGIN`과 백엔드의 `FRONTEND_ORIGIN`을 각 서버 주소에 맞춥니다. 실제 Gemini 시연은 백엔드의 Git 제외 파일 `.gemini-key`에 키를 저장하고 `AI_PROVIDER=gemini bash scripts/local.sh demo-live`로 시작합니다. 프론트는 같은 명령으로 실행합니다.
 
 ## 구조
 
