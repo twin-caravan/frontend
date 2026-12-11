@@ -77,7 +77,7 @@ export function ConnectionMessageScreen({ api, apiOrigin, listing, onContinue }:
         );
       })
       .then((result) => {
-        if (result) setConnection(result);
+        if (result && !controller.signal.aborted) setConnection(result);
       })
       .catch((reason: unknown) => {
         if (isAbortError(reason)) return;
@@ -173,9 +173,9 @@ export function ConnectionMessageScreen({ api, apiOrigin, listing, onContinue }:
         className="primary-button"
         type="button"
         onClick={onContinue}
-        disabled={!connection && (outfitsLoading || Boolean(outfitsError) || outfits.length > 0)}
+        disabled={outfitsLoading || connecting || (!connection && !outfitsError && !connectionError && outfits.length > 0)}
       >
-        {outfits.length === 0 && !outfitsLoading && !outfitsError ? "연결 멘트 없이 계속" : "거래 방식 선택하기"}
+        {connection ? "거래 방식 선택하기" : "연결 멘트 없이 계속"}
       </button>
     </section>
   );
