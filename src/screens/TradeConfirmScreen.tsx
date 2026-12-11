@@ -3,10 +3,10 @@ import { outfitArtUrl } from "../utils/outfit-art";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { SegmentedTabs } from "../components/SegmentedTabs";
-import type { CaravanApi, InventoryEntry, Listing, Trade, TradeMode, User } from "../types/marketplace";
+import type { CaravanApi, Item, InventoryEntry, Listing, Trade, TradeMode, User } from "../types/marketplace";
 import { apiErrorCode, isAbortError, marketplaceErrorMessage } from "../utils/api-errors";
 
-export type TradeCompletion = { trade: Trade; listing: Listing; sentItemName: string | null };
+export type TradeCompletion = { trade: Trade; listing: Listing; sentItem: Item | null };
 
 type Props = { api: CaravanApi; apiOrigin: string; initialMode: TradeMode; listing: Listing; onBack: () => void; onComplete: (result: TradeCompletion) => void };
 
@@ -57,7 +57,7 @@ export function TradeConfirmScreen({ api, apiOrigin, initialMode, listing, onBac
     setTradeError(null);
     try {
       const trade = await api.trade({ listingId: listing.id, mode }, idempotencyKey.current);
-      onComplete({ trade, listing, sentItemName: mode === "EXCHANGE" ? exchangeEntry?.item.name ?? null : null });
+      onComplete({ trade, listing, sentItem: mode === "EXCHANGE" ? exchangeEntry?.item ?? null : null });
     } catch (reason: unknown) {
       setTradeError(tradeErrorMessage(reason));
     } finally {
