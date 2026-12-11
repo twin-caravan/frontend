@@ -1,3 +1,4 @@
+import { itemArtUrl } from "../utils/item-art";
 import type { Listing } from '../types/marketplace';
 
 type ItemCardProps = {
@@ -7,9 +8,7 @@ type ItemCardProps = {
 };
 
 export function ItemCard({ apiOrigin, listing, onSelect }: ItemCardProps) {
-	const imageUrl = listing.item.imageUrl
-		? new URL(listing.item.imageUrl, apiOrigin).href
-		: null;
+	const imageUrl = itemArtUrl(listing.item, apiOrigin);
 
 	return (
 		<button className="item-card" type="button" onClick={onSelect}>

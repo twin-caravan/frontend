@@ -1,3 +1,4 @@
+import { itemArtUrl } from "../utils/item-art";
 import { useEffect, useState } from "react";
 
 import { Tag } from "../components/Tag";
@@ -90,6 +91,8 @@ export function ConnectionMessageScreen({ api, apiOrigin, listing, onContinue }:
     return () => controller.abort();
   }, [api, listing.id, selectedAssetId, connectionReloadKey]);
 
+  const imageUrl = itemArtUrl(listing.item, apiOrigin);
+
   return (
     <section className="screen connection-screen">
       <div className="surface-card connection-heading">
@@ -156,7 +159,7 @@ export function ConnectionMessageScreen({ api, apiOrigin, listing, onContinue }:
       {analysis && connection && !connecting && !connectionError && (
         <article className="surface-card connection-result">
           <div className="connection-item">
-            {listing.item.imageUrl && <img src={new URL(listing.item.imageUrl, apiOrigin).href} alt="" />}
+            {imageUrl && <img src={imageUrl} alt="" />}
             <div><small>함께 볼 물건</small><strong>{listing.item.name}</strong></div>
           </div>
           <div className="tag-row">

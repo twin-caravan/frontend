@@ -1,3 +1,4 @@
+import { itemArtUrl } from "../utils/item-art";
 import { clearDraftSession } from "../utils/draft-session";
 import { useEffect, useState } from "react";
 
@@ -35,7 +36,7 @@ export function ListingManagementScreen({ api, apiOrigin, initialListing, onChan
   const canWithdraw = listing.status === "DRAFT" || listing.status === "ACTIVE";
   const hasPublicInfo = Boolean(listing.story || listing.seller.avatarUrl || listing.seller.tags.length);
   const canWithdrawStory = (listing.status === "ACTIVE" || listing.status === "SOLD") && hasPublicInfo;
-  const imageUrl = listing.item.imageUrl ? new URL(listing.item.imageUrl, apiOrigin).href : null;
+  const imageUrl = itemArtUrl(listing.item, apiOrigin);
 
   const confirmAction = async () => {
     if (!action || submitting) return;

@@ -15,16 +15,13 @@ export function MerchantHomeScreen({ onOpenBag }: { onOpenBag: () => void }) {
 					<br />
 					어떤 여행자에게서 왔는지 들어볼래?
 				</p>
-				<span className="merchant-whisper">
-					✧ 누군가의 취향이 담긴 물건 ✧
-				</span>
+				<button
+					className="merchant-bag-button"
+					type="button"
+					onClick={onOpenBag}>
+					<span aria-hidden="true">♧</span> 상인의 가방 열기
+				</button>
 			</div>
-			<button
-				className="merchant-bag-button"
-				type="button"
-				onClick={onOpenBag}>
-				상인의 가방 열기
-			</button>
 			<small className="demo-notice">
 				데모 환경 · 실제 결제는 진행되지 않아요
 			</small>
