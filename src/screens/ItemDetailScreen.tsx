@@ -1,4 +1,5 @@
 import { itemArtUrl } from "../utils/item-art";
+import { outfitArtUrl } from "../utils/outfit-art";
 import { useEffect, useState } from 'react';
 
 import { SegmentedTabs } from '../components/SegmentedTabs';
@@ -71,9 +72,7 @@ export function ItemDetailScreen({
 	}
 
 	const imageUrl = itemArtUrl(listing.item, apiOrigin);
-	const sellerAvatarUrl = listing.seller.avatarUrl
-		? new URL(listing.seller.avatarUrl, apiOrigin).href
-		: null;
+	const sellerAvatarUrl = outfitArtUrl(listing.seller.avatarUrl, apiOrigin);
 
 	return (
 		<section className="screen item-detail-screen">

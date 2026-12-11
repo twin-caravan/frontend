@@ -3,7 +3,7 @@ export function MerchantHomeScreen({ onOpenBag }: { onOpenBag: () => void }) {
 		<section className="screen merchant-home">
 			<div className="merchant-hero">
 				<img
-					src="/images/merchants-hero.png"
+					src="/images/merchants-hero-chibi.jpg"
 					alt="꽃이 만발한 마차 앞에서 여행자를 반기는 루미와 로아"
 				/>
 			</div>

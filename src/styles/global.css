@@ -94,21 +94,20 @@ button {
 	text-align: center;
 }
 .previous-outfit-avatar {
-	width: 112px;
-	height: 112px;
+	width: min(100%, 192px);
+	aspect-ratio: 1;
 	margin-bottom: 4px;
 	padding: 5px;
 	overflow: hidden;
 	border: 3px solid white;
 	border-radius: 50%;
-	background: #f4e7fc;
+	background: radial-gradient(circle at 50% 38%, #fff9f3, #ead5fb);
 	box-shadow: 0 6px 20px rgb(112 68 143 / 22%);
 }
 .previous-outfit-avatar img {
 	width: 100%;
 	height: 100%;
-	object-fit: cover;
-	border-radius: inherit;
+	object-fit: contain;
 }
 .previous-outfit-panel > strong { color: #8f4ed2; font-size: 1.05rem; }
 .previous-outfit-label {
@@ -445,8 +444,8 @@ button {
 .previous-owner-card { display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 19px; background: rgba(237, 216, 249, .8); }
 .previous-owner-card > div:last-child { display: grid; gap: 4px; }
 .previous-owner-card span { color: #75547f; font-size: .84rem; }
-.owner-avatar { display: grid; flex: 0 0 48px; width: 48px; height: 48px; place-items: center; overflow: hidden; border: 3px solid white; border-radius: 50%; background: #fff; color: #9a5ed0; }
-.owner-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.owner-avatar { display: grid; flex: 0 0 68px; width: 68px; height: 68px; place-items: center; overflow: hidden; border: 3px solid white; border-radius: 50%; background: #fff; color: #9a5ed0; }
+.owner-avatar img { width: 100%; height: 100%; object-fit: contain; }
 .owner-tags { display: flex; flex-wrap: wrap; gap: 5px; }
 .owner-tags small { padding: 4px 8px; border-radius: 999px; background: rgba(255,255,255,.7); color: #7e5c8a; }
 .merchant-trade-note strong { color: #a05fd0; }
@@ -764,7 +763,7 @@ button {
 	background: #f5e8ff;
 	box-shadow: 0 4px 10px #4b2f7d38;
 }
-.stage-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.stage-avatar img { width: 100%; height: 100%; object-fit: contain; }
 .item-introduction h2 { color: #63398f; font-size: 1rem; margin-top: 0; }
 .item-introduction p { line-height: 1.65; }
 .trade-confirm-screen .trade-visual {

@@ -1,4 +1,5 @@
 import { itemArtUrl } from "../utils/item-art";
+import { outfitArtUrl } from "../utils/outfit-art";
 import { useEffect, useState } from "react";
 
 import { Tag } from "../components/Tag";
@@ -131,7 +132,7 @@ export function ConnectionMessageScreen({ api, apiOrigin, listing, onContinue }:
                   key={outfit.assetId}
                   onClick={() => setSelectedAssetId(outfit.assetId)}
                 >
-                  <img src={new URL(outfit.imageUrl, apiOrigin).href} alt="구매자의 코디" />
+                  <img src={outfitArtUrl(outfit.imageUrl, apiOrigin) ?? undefined} alt="구매자의 코디" />
                   <span>{selected ? "선택됨" : "이 코디 선택"}</span>
                 </button>
               );
