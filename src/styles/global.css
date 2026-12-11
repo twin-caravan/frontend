@@ -20,24 +20,15 @@ button {
 .app-shell {
 	display: flex;
 	flex-direction: column;
-	width: min(calc(100% - 24px), 430px);
-	min-height: min(936px, calc(100dvh - 40px));
-	margin: 20px auto;
-	padding: 16px 18px 14px;
-	overflow: hidden;
-	background: linear-gradient(180deg, #f8efff, #ead5fa);
-	border: 5px solid rgba(255, 255, 255, 0.82);
-	border-radius: 30px;
-	box-shadow: 0 14px 42px rgb(86 50 110 / 15%);
+	min-height: 100dvh;
+	background: linear-gradient(165deg, #e2cef4 0%, #f4eaff 42%, #f9f2fe 100%);
 }
 .app-content {
 	flex: 1;
-	min-height: 0;
+	width: min(100%, 1160px);
+	margin-inline: auto;
+	padding: 0 clamp(14px, 4vw, 36px) 24px;
 }
-.app-shell.wardrobe-layout { height: min(936px, calc(100dvh - 40px)); min-height: 0; }
-.wardrobe-layout .app-content { overflow: hidden; }
-.app-shell.activity-layout { height: min(936px, calc(100dvh - 40px)); min-height: 0; }
-.activity-layout .app-content { overflow: hidden; }
 .app-header {
 	position: sticky;
 	top: 0;
@@ -46,7 +37,7 @@ button {
 	grid-template-columns: 44px 1fr auto;
 	align-items: center;
 	gap: 10px;
-	padding: 6px 0 18px;
+	padding: 8px max(14px, calc((100% - 1088px) / 2));
 	background: rgba(246, 231, 255, 0.92);
 	backdrop-filter: blur(12px);
 }
@@ -251,11 +242,14 @@ button {
 	display: grid;
 	grid-template-columns: repeat(4, 1fr);
 	width: 100%;
-	margin-top: 24px;
-	padding: 8px 10px;
-	background: rgba(255, 250, 255, 0.95);
-	border: 1px solid #eadcf0;
-	border-radius: 999px;
+	position: sticky;
+	bottom: 0;
+	z-index: 9;
+	margin-top: auto;
+	padding: 5px max(12px, calc((100% - 600px) / 2)) max(5px, env(safe-area-inset-bottom));
+	background: #fffafff2;
+	border-top: 1px solid #eadcf0;
+	backdrop-filter: blur(12px);
 }
 .bottom-nav button {
 	border: 0;
@@ -487,8 +481,8 @@ button {
 .trade-demo-notice { display: block; padding: 0 3px; color: #a080ad; line-height: 1.5; }
 .wardrobe-heading h1 { margin: 0 0 12px; font-size: 1.2rem; }
 .wardrobe-heading p:last-child { margin-bottom: 0; color: #745b80; line-height: 1.6; }
-.wardrobe-screen { height: 100%; grid-template-rows: auto minmax(0, 1fr) auto; overflow: hidden; }
-.wardrobe-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; min-height: 0; padding: 2px 4px 8px 2px; overflow-y: auto; align-content: start; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #c89ee4 transparent; }
+.wardrobe-screen { align-content: start; }
+.wardrobe-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; min-height: 0; padding: 2px 4px 8px 2px; align-content: start; }
 .wardrobe-card { position: relative; display: grid; gap: 6px; min-width: 0; padding: 11px 11px 14px; text-align: center; border: 2px solid transparent; border-radius: 20px; background: #fffaff; color: inherit; box-shadow: 0 6px 20px rgb(102 60 130 / 12%); cursor: pointer; }
 .wardrobe-card.selected { border-color: #a763d6; box-shadow: 0 8px 22px rgb(126 71 158 / 20%); }
 .wardrobe-card:disabled { cursor: not-allowed; opacity: .72; }
@@ -581,7 +575,7 @@ button {
 .activity-item small { color: #92759e; }
 .completed-label { background: #edf7f2; color: #4d826c; }
 .activity-more { background: #fffaff; }
-.combined-activity { display: flex; height: 100%; min-height: 0; flex-direction: column; gap: 24px; overflow: hidden; }
+.combined-activity { display: flex; flex-direction: column; gap: 24px; }
 .combined-activity .activity-section { min-height: 0; }
 .combined-activity .activity-section:has(.activity-list) { overflow-y: auto; padding-right: 3px; }
 .activity-section { display: grid; gap: 12px; }
@@ -668,11 +662,6 @@ button {
 }
 
 @media (max-width: 520px) {
-	.app-shell {
-		width: min(calc(100% - 16px), 430px);
-		margin-block: 8px;
-		padding-inline: 12px;
-	}
 	.item-grid {
 		gap: 10px;
 	}
@@ -686,7 +675,9 @@ button {
 	align-items: center;
 	justify-content: flex-end;
 	gap: 0.5rem;
-	padding: 0.5rem 1rem;
+	width: min(100%, 1160px);
+	margin-inline: auto;
+	padding: 0.5rem clamp(14px, 4vw, 36px);
 	font-size: 0.875rem;
 }
 
@@ -696,11 +687,6 @@ button {
 }
 
 /* Merchant visit, item display, and transaction share the same pastel surfaces. */
-.app-shell {
-	border-color: #ffffffb8;
-	background: linear-gradient(165deg, #e2cef4 0%, #f4eaff 42%, #f9f2fe 100%);
-	box-shadow: 0 16px 48px #50316e35, inset 0 0 0 1px #fff9;
-}
 .app-header {
 	background: #eddef9e8;
 	padding-bottom: 9px;
@@ -819,3 +805,47 @@ button {
 }
 .trade-confirm-screen .exchange-symbol { align-self: center; color: #8451bb; }
 .trade-confirm-screen .trade-footnote { text-align: center; color: #705e7e; }
+
+@media (min-width: 740px) {
+	.app-header {
+		grid-template-columns: 44px minmax(0, 1fr) auto;
+	}
+	.app-header strong { justify-self: center; min-width: min(300px, 100%); }
+	.merchant-home {
+		grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+		gap: 16px 24px;
+		align-items: center;
+	}
+	.merchant-hero { height: clamp(390px, 66vh, 590px); }
+	.merchant-welcome-card { margin: 0; }
+	.merchant-home .demo-notice { grid-column: 2; margin: 0; text-align: center; }
+	.item-grid, .wardrobe-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+	.item-detail-screen {
+		grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+		grid-template-rows: auto 1fr auto;
+		align-items: start;
+	}
+	.item-detail-screen .detail-image {
+		grid-column: 1;
+		grid-row: 1 / 4;
+		min-height: 440px;
+	}
+	.item-detail-screen .detail-image > img {
+		width: min(84%, 450px);
+		height: 370px;
+		max-height: none;
+	}
+	.item-detail-screen .detail-image::after { bottom: 42px; height: 54px; }
+	.item-detail-screen .action-row { grid-column: 2; }
+	.trade-confirm-screen, .connection-screen, .registration-form,
+	.story-publishing-screen, .management-screen, .centered-screen {
+		width: min(100%, 720px);
+		margin-inline: auto;
+	}
+}
+
+@media (max-width: 360px) {
+	.app-header { gap: 6px; grid-template-columns: 38px minmax(0, 1fr) auto; }
+	.app-header strong { font-size: 0.9rem; overflow-wrap: anywhere; }
+	.app-header .balance { padding-inline: 8px; }
+}

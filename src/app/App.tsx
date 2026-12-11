@@ -127,7 +127,7 @@ function DemoSession({ userId, onUserChange }: {
   };
 
   return (
-    <div className={`app-shell${screen === "wardrobe" ? " wardrobe-layout" : ""}${screen === "activity-history" ? " activity-layout" : ""}`}>
+    <div className="app-shell">
       <AppHeader title={titles[screen]} balance={user?.balance ?? 0} onBack={screen === "merchant" ? undefined : goBack} />
       <label className="demo-account">
         데모 계정
