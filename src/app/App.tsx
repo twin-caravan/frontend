@@ -9,7 +9,8 @@ import { MerchantBagScreen } from "../screens/MerchantBagScreen";
 import { MerchantHomeScreen } from "../screens/MerchantHomeScreen";
 import { TradeCompleteScreen } from "../screens/TradeCompleteScreen";
 import { TradeConfirmScreen, type TradeCompletion } from "../screens/TradeConfirmScreen";
-import type { CaravanApi, Listing, TradeMode, User } from "../types/marketplace";
+import { WardrobeScreen } from "../screens/WardrobeScreen";
+import type { CaravanApi, InventoryEntry, Listing, TradeMode, User } from "../types/marketplace";
 import type { Screen } from "../types/navigation";
 
 const API_ORIGIN = import.meta.env.VITE_API_ORIGIN ?? "http://127.0.0.1:8080";
@@ -25,6 +26,7 @@ export function App() {
   const [user, setUser] = useState<User | null>(null);
   const [completedTrade, setCompletedTrade] = useState<TradeCompletion | null>(null);
   const [tradeMode, setTradeMode] = useState<TradeMode>("PURCHASE");
+  const [selectedInventoryItem, setSelectedInventoryItem] = useState<InventoryEntry | null>(null);
   const [sessionKey, setSessionKey] = useState(0);
 
   useEffect(() => {
@@ -70,6 +72,7 @@ export function App() {
       connection: "detail",
       trade: "detail",
       complete: "bag",
+      wardrobe: "merchant",
     };
     const target = previous[screen];
     if (target) setScreen(target);
@@ -82,10 +85,11 @@ export function App() {
     connection: "내 취향으로 이어보기",
     trade: "내 취향으로 이어가기",
     complete: "거래 완료",
+    wardrobe: "내 옷장",
   };
 
   return (
-    <div className="app-shell">
+    <div className={`app-shell${screen === "wardrobe" ? " wardrobe-layout" : ""}`}>
       <AppHeader title={titles[screen]} balance={user?.balance ?? 0} onBack={screen === "merchant" ? undefined : goBack} />
       <main className="app-content">
         {screen === "merchant" && <MerchantHomeScreen onOpenBag={() => setScreen("bag")} />}
@@ -125,6 +129,9 @@ export function App() {
             trade={completedTrade.trade}
             onReturn={() => setScreen("bag")}
           />
+        )}
+        {screen === "wardrobe" && (
+          <WardrobeScreen api={api} apiOrigin={API_ORIGIN} sessionError={sessionError} selectedItemId={selectedInventoryItem?.item.id ?? null} onRetrySession={retrySession} onSelectItem={setSelectedInventoryItem} />
         )}
       </main>
       <BottomNav current={screen} onNavigate={setScreen} />
