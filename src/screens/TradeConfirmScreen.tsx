@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 
 import { SegmentedTabs } from "../components/SegmentedTabs";
 import type { CaravanApi, InventoryEntry, Listing, Trade, TradeMode, User } from "../types/marketplace";
+import { apiErrorCode, isAbortError, marketplaceErrorMessage } from "../utils/api-errors";
 
 export type TradeCompletion = { trade: Trade; user: User; inventory: InventoryEntry[]; listing: Listing; sentItemName: string | null };
 
@@ -27,7 +28,7 @@ export function TradeConfirmScreen({ api, apiOrigin, initialMode, listing, onBac
     Promise.all([api.me({ signal: controller.signal }), api.inventory({ signal: controller.signal })])
       .then(([nextUser, nextInventory]) => { setUser(nextUser); setInventory(nextInventory); })
       .catch((reason: unknown) => {
-        if (!isAbortError(reason)) setAccountError(messageOf(reason, "거래에 필요한 정보를 불러오지 못했어요."));
+        if (!isAbortError(reason)) setAccountError(marketplaceErrorMessage(reason, "거래에 필요한 정보를 불러오지 못했어요."));
       })
       .finally(() => { if (!controller.signal.aborted) setAccountLoading(false); });
     return () => controller.abort();
@@ -124,18 +125,10 @@ export function TradeConfirmScreen({ api, apiOrigin, initialMode, listing, onBac
 }
 
 function TradeStatus({ title, description, busy = false, onRetry }: { title: string; description?: string; busy?: boolean; onRetry?: () => void }) {
-  return <div className="surface-card status-card" role={onRetry ? "alert" : "status"}>{busy && <span className="spinner" aria-hidden="true" />}<h2>{title}</h2>{description && <p>{description}</p>}{onRetry && <button className="secondary-button" type="button" onClick={onRetry}>다시 시도</button>}</div>;
+  return <div className="surface-card status-card" role={onRetry ? "alert" : "status"} aria-live="polite">{busy && <span className="spinner" aria-hidden="true" />}<h2>{title}</h2>{description && <p>{description}</p>}{onRetry && <button className="secondary-button" type="button" onClick={onRetry}>다시 시도</button>}</div>;
 }
 
 function tradeErrorMessage(reason: unknown) {
-  const code = typeof reason === "object" && reason !== null && "code" in reason ? String(reason.code) : null;
-  const messages: Record<string, string> = {
-    INSUFFICIENT_BALANCE: "데모 재화가 부족해요.", INSUFFICIENT_ITEMS: "교환에 필요한 아이템 수량이 부족해요.",
-    LISTING_UNAVAILABLE: "이미 거래되었거나 더 이상 이용할 수 없는 상품이에요.", INVALID_STATE: "선택한 방식으로는 거래할 수 없어요.",
-    SELF_TRADE: "내가 등록한 상품은 거래할 수 없어요.", UNAUTHENTICATED: "세션이 만료됐어요. 화면을 새로고침해 주세요.",
-    IDEMPOTENCY_CONFLICT: "이전 요청과 거래 내용이 달라 다시 시작해야 해요.",
-  };
-  return (code && messages[code]) || messageOf(reason, "거래를 완료하지 못했어요. 같은 요청으로 다시 시도해 주세요.");
+  if (apiErrorCode(reason) === "INVALID_STATE") return "선택한 방식으로는 거래할 수 없어요.";
+  return marketplaceErrorMessage(reason, "거래를 완료하지 못했어요. 같은 요청으로 다시 시도해 주세요.");
 }
-function isAbortError(reason: unknown) { return reason instanceof DOMException && reason.name === "AbortError"; }
-function messageOf(reason: unknown, fallback: string) { return reason instanceof Error ? reason.message : fallback; }

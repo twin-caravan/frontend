@@ -8,6 +8,7 @@ import type {
 	Outfit,
 	OutfitAnalysis
 } from '../types/marketplace';
+import { apiErrorCode, isAbortError, marketplaceErrorMessage } from '../utils/api-errors';
 
 type Props = {
 	api: CaravanApi | null;
@@ -71,16 +72,8 @@ export function ListingRegistrationScreen({
 				);
 			})
 			.catch((reason: unknown) => {
-				if (
-					reason instanceof DOMException &&
-					reason.name === 'AbortError'
-				)
-					return;
-				setLoadError(
-					reason instanceof Error
-						? reason.message
-						: '등록 정보를 불러오지 못했어요.'
-				);
+				if (isAbortError(reason)) return;
+				setLoadError(marketplaceErrorMessage(reason, '등록 정보를 불러오지 못했어요.'));
 			})
 			.finally(() => {
 				if (!controller.signal.aborted) setLoading(false);
@@ -303,20 +296,6 @@ function RegistrationStatus({
 	);
 }
 function registerErrorMessage(reason: unknown) {
-	const code =
-		typeof reason === 'object' && reason !== null && 'code' in reason
-			? String(reason.code)
-			: null;
-	const messages: Record<string, string> = {
-		INSUFFICIENT_ITEMS: '등록 가능한 아이템 수량이 부족해요.',
-		INVALID_TERMS: '판매 가격을 다시 확인해 주세요.',
-		INVALID_ITEM_OR_ASSET: '물건 또는 코디 정보를 다시 선택해 주세요.',
-		UNAUTHENTICATED: '세션이 만료됐어요. 화면을 새로고침해 주세요.'
-	};
-	return (
-		(code && messages[code]) ||
-		(reason instanceof Error
-			? reason.message
-			: '등록 초안을 만들지 못했어요.')
-	);
+	if (apiErrorCode(reason) === 'INVALID_TERMS') return '판매 가격을 다시 확인해 주세요.';
+	return marketplaceErrorMessage(reason, '등록 초안을 만들지 못했어요.');
 }

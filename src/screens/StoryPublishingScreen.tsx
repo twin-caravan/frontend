@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
 
 import { Tag } from "../components/Tag";
+import { GenerationFallbackNotice } from "../components/GenerationFallbackNotice";
 import type { CaravanApi, Listing, OutfitAnalysis, StoryDraft } from "../types/marketplace";
 import type { RegistrationResult } from "./ListingRegistrationScreen";
+import { isAbortError, marketplaceErrorMessage } from "../utils/api-errors";
 
 type Props = {
   api: CaravanApi;
@@ -39,8 +41,8 @@ export function StoryPublishingScreen({ api, registration, onPublished }: Props)
     api.analyze(outfitAssetId, { signal: controller.signal })
       .then(setAnalysis)
       .catch((reason: unknown) => {
-        if (reason instanceof DOMException && reason.name === "AbortError") return;
-        setAnalysisError(messageOf(reason, "코디 특징을 분석하지 못했어요."));
+        if (isAbortError(reason)) return;
+        setAnalysisError(marketplaceErrorMessage(reason, "코디 특징을 분석하지 못했어요."));
       })
       .finally(() => { if (!controller.signal.aborted) setAnalysisLoading(false); });
     return () => controller.abort();
@@ -99,7 +101,7 @@ export function StoryPublishingScreen({ api, registration, onPublished }: Props)
           <h2>코디 특징</h2>
           {analysisLoading && <InlineLoading text="코디의 분위기를 살펴보는 중이에요" />}
           {analysisError && <InlineError text={analysisError} onRetry={() => setAnalysisReloadKey((key) => key + 1)} />}
-          {analysis && <><p>{analysis.summary}</p><div className="tag-row">{analysis.tags.map((tag) => <Tag key={tag}>{tag}</Tag>)}</div>{analysis.generationMode === "TEMPLATE" && <small className="fallback-notice">현재는 준비된 분석 결과로 보여드리고 있어요.</small>}</>}
+          {analysis && <><p>{analysis.summary}</p><div className="tag-row">{analysis.tags.map((tag) => <Tag key={tag}>{tag}</Tag>)}</div>{analysis.generationMode === "TEMPLATE" && <GenerationFallbackNotice />}</>}
         </section>
       )}
 
@@ -116,7 +118,7 @@ export function StoryPublishingScreen({ api, registration, onPublished }: Props)
             <div className="publishing-title-row"><h2>소개 문구 확인</h2><small>{intro.length}/400</small></div>
             <textarea value={intro} maxLength={400} rows={7} onChange={(event) => setIntro(event.target.value)} />
             {draft.usedTags.length > 0 && <div className="tag-row">{draft.usedTags.map((tag) => <Tag key={tag}>{tag}</Tag>)}</div>}
-            {draft.generationMode === "TEMPLATE" && <small className="fallback-notice">AI를 사용할 수 없어 템플릿 초안을 만들었어요. 자유롭게 수정할 수 있어요.</small>}
+            {draft.generationMode === "TEMPLATE" && <GenerationFallbackNotice />}
           </section>
 
           <section className="surface-card publishing-section consent-section">
@@ -135,7 +137,6 @@ export function StoryPublishingScreen({ api, registration, onPublished }: Props)
   );
 }
 
-function InlineLoading({ text }: { text: string }) { return <div className="inline-status"><span className="spinner" aria-hidden="true" /><span>{text}</span></div>; }
+function InlineLoading({ text }: { text: string }) { return <div className="inline-status" role="status" aria-live="polite"><span className="spinner" aria-hidden="true" /><span>{text}</span></div>; }
 function InlineError({ text, onRetry }: { text: string; onRetry: () => void }) { return <div className="inline-error" role="alert"><span>{text}</span><button type="button" onClick={onRetry}>다시 시도</button></div>; }
-function messageOf(reason: unknown, fallback: string) { return reason instanceof Error ? reason.message : fallback; }
-function storyErrorMessage(reason: unknown, fallback: string) { const code = typeof reason === "object" && reason !== null && "code" in reason ? String(reason.code) : null; const messages: Record<string, string> = { STALE_REVISION: "상품 정보가 변경됐어요. 등록 단계부터 다시 확인해 주세요.", INVALID_STATE: "현재 상태에서는 소개를 만들거나 게시할 수 없어요.", UNAUTHENTICATED: "세션이 만료됐어요. 화면을 새로고침해 주세요." }; return (code && messages[code]) || messageOf(reason, fallback); }
+function storyErrorMessage(reason: unknown, fallback: string) { return marketplaceErrorMessage(reason, fallback); }

@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { SegmentedTabs } from '../components/SegmentedTabs';
 import { Tag } from '../components/Tag';
 import type { CaravanApi, Listing, TradeMode } from '../types/marketplace';
+import { isAbortError, marketplaceErrorMessage } from '../utils/api-errors';
 
 type ItemDetailScreenProps = {
 	api: CaravanApi;
@@ -31,16 +32,8 @@ export function ItemDetailScreen({
 		api.listing(listingId, { signal: controller.signal })
 			.then(setListing)
 			.catch((reason: unknown) => {
-				if (
-					reason instanceof DOMException &&
-					reason.name === 'AbortError'
-				)
-					return;
-				setError(
-					reason instanceof Error
-						? reason.message
-						: '상품 상세를 불러오지 못했어요.'
-				);
+				if (isAbortError(reason)) return;
+				setError(marketplaceErrorMessage(reason, '상품 상세를 불러오지 못했어요.'));
 			})
 			.finally(() => {
 				if (!controller.signal.aborted) setLoading(false);
