@@ -1,0 +1,15 @@
+{
+  "id": "/",
+  "name": "트윈 캐러밴",
+  "short_name": "트윈 캐러밴",
+  "lang": "ko",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f4eaff",
+  "theme_color": "#ead9f8",
+  "icons": [
+    { "src": "/icons/caravan-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/caravan-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
