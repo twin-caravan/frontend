@@ -197,7 +197,7 @@ function DemoSession({ userId, onUserChange }: {
             api={api}
             onAccountRefresh={setUser}
             listing={completedTrade.listing}
-            sentItemName={completedTrade.sentItemName}
+            sentItem={completedTrade.sentItem}
             trade={completedTrade.trade}
             onReturn={() => setScreen("bag")}
           />

@@ -2,11 +2,11 @@ import { useEffect, useState } from "react";
 
 import { itemArtUrl } from "../utils/item-art";
 
-import type { CaravanApi, Listing, Trade, User } from "../types/marketplace";
+import type { CaravanApi, Item, Listing, Trade, User } from "../types/marketplace";
 
-type Props = { apiOrigin: string; api: CaravanApi | null; onAccountRefresh: (user: User) => void; listing: Listing; sentItemName: string | null; trade: Trade; onReturn: () => void };
+type Props = { apiOrigin: string; api: CaravanApi | null; onAccountRefresh: (user: User) => void; listing: Listing; sentItem: Item | null; trade: Trade; onReturn: () => void };
 
-export function TradeCompleteScreen({ apiOrigin, api, onAccountRefresh, listing, sentItemName, trade, onReturn }: Props) {
+export function TradeCompleteScreen({ apiOrigin, api, onAccountRefresh, listing, sentItem, trade, onReturn }: Props) {
   const [refreshError, setRefreshError] = useState(false);
   const [attempt, setAttempt] = useState(0);
 
@@ -40,13 +40,23 @@ export function TradeCompleteScreen({ apiOrigin, api, onAccountRefresh, listing,
           <dl className="exchange-receipt">
             <div>
               <dt>내가 받은 물건</dt>
-              <dd>{listing.item.name} {trade.receivedQuantity}개</dd>
+              <dd>
+                {image && <img src={image} alt="" />}
+                {listing.item.name} {trade.receivedQuantity}개
+              </dd>
             </div>
             <div>
               <dt>이전 주인이 받은 물건</dt>
-              {trade.sentItems.map(({ itemId, quantity }) => (
-                <dd key={itemId}>{sentItemName ?? itemId} {quantity}개</dd>
-              ))}
+              {trade.sentItems.map(({ itemId, quantity }) => {
+                const item = sentItem?.id === itemId ? sentItem : null;
+                const art = item && itemArtUrl(item, apiOrigin);
+                return (
+                  <dd key={itemId}>
+                    {art && <img src={art} alt="" />}
+                    {item?.name ?? itemId} {quantity}개
+                  </dd>
+                );
+              })}
             </div>
           </dl>
         ) : (
