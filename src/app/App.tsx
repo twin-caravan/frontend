@@ -39,6 +39,7 @@ function DemoSession({ userId, onUserChange }: {
   const [screen, setScreen] = useState<Screen>("merchant");
   const [api, setApi] = useState<CaravanApi | null>(null);
   const [sessionError, setSessionError] = useState<string | null>(null);
+  const [revealedListings, setRevealedListings] = useState<ReadonlySet<string>>(() => new Set());
   const [selectedListing, setSelectedListing] = useState<Listing | null>(null);
   const [user, setUser] = useState<User | null>(null);
   const [completedTrade, setCompletedTrade] = useState<TradeCompletion | null>(null);
@@ -144,6 +145,8 @@ function DemoSession({ userId, onUserChange }: {
             apiOrigin={API_ORIGIN}
             sessionError={sessionError}
             onRetrySession={retrySession}
+            revealedListings={revealedListings}
+            onRevealItem={(id) => setRevealedListings((current) => new Set([...current, id]))}
             onSelectItem={openDetail}
           />
         )}
@@ -169,6 +172,7 @@ function DemoSession({ userId, onUserChange }: {
         )}
         {screen === "complete" && completedTrade && (
           <TradeCompleteScreen
+            apiOrigin={API_ORIGIN}
             api={api}
             onAccountRefresh={setUser}
             listing={completedTrade.listing}

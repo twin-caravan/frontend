@@ -9,6 +9,8 @@ type MerchantBagScreenProps = {
 	apiOrigin: string;
 	sessionError: string | null;
 	onRetrySession: () => void;
+	revealedListings: ReadonlySet<string>;
+	onRevealItem: (id: string) => void;
 	onSelectItem: (listing: Listing) => void;
 };
 
@@ -17,6 +19,8 @@ export function MerchantBagScreen({
 	apiOrigin,
 	sessionError,
 	onRetrySession,
+	revealedListings,
+	onRevealItem,
 	onSelectItem
 }: MerchantBagScreenProps) {
 	const [listings, setListings] = useState<Listing[]>([]);
@@ -130,6 +134,8 @@ export function MerchantBagScreen({
 							apiOrigin={apiOrigin}
 							key={listing.id}
 							listing={listing}
+							revealed={revealedListings.has(listing.id)}
+							onReveal={() => onRevealItem(listing.id)}
 							onSelect={() => onSelectItem(listing)}
 						/>
 					))}

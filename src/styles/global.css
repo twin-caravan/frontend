@@ -1048,3 +1048,87 @@ button {
 	color: white;
 	box-shadow: inset 0 1px 2px #fff6;
 }
+
+.item-card.reveal-card {
+	padding: 0;
+	min-width: 0;
+	background: transparent;
+	perspective: 900px;
+	box-shadow: none;
+}
+.reveal-card-rotor {
+	display: grid;
+	transform-style: preserve-3d;
+	transition: transform 360ms cubic-bezier(.25, .65, .25, 1);
+}
+.is-revealed .reveal-card-rotor { transform: rotateY(180deg); }
+.reveal-card-face {
+	display: grid;
+	grid-area: 1 / 1;
+	align-content: center;
+	gap: 7px;
+	padding: clamp(8px, 2vw, 16px);
+	border: 1px solid #ebd8f6;
+	border-radius: 24px;
+	box-shadow: 0 5px 17px #6541851d;
+	backface-visibility: hidden;
+}
+.reveal-card-curtain {
+	justify-items: center;
+	background: radial-gradient(circle, #fcf2ff, #e4c5fa);
+	color: #582d78;
+}
+.reveal-card-seal {
+	display: grid;
+	width: 58px;
+	aspect-ratio: 1;
+	margin-bottom: 4px;
+	place-items: center;
+	border: 2px solid #fff;
+	border-radius: 22px;
+	background: #a06acb;
+	color: white;
+	font-size: 1.55rem;
+}
+.reveal-card-item {
+	background: #fffaff;
+	transform: rotateY(180deg);
+}
+.reveal-card-item .item-placeholder img { min-width: 0; }
+.reveal-card-item small { color: #613c84; }
+.connection-result .tag-row { animation: caravan-appear 240ms ease-out both; }
+.connection-result blockquote { animation: caravan-appear 320ms 80ms ease-out both; }
+.trade-reward {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 14px;
+}
+.trade-reward img {
+	width: min(140px, 47%);
+	aspect-ratio: 1;
+	object-fit: contain;
+	filter: drop-shadow(0 6px 10px #77439533);
+	animation: caravan-reward 420ms ease-out both;
+}
+.trade-reward-sparkle {
+	color: #8754ad;
+	font-size: 1.8rem;
+	animation: caravan-appear 400ms 120ms ease-out both;
+}
+@keyframes caravan-appear {
+	from { opacity: 0; transform: translateY(8px); }
+	to { opacity: 1; transform: translateY(0); }
+}
+@keyframes caravan-reward {
+	from { opacity: 0; transform: translateY(12px) scale(.86); }
+	to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+	.reveal-card-rotor, .is-revealed .reveal-card-rotor, .reveal-card-item { transform: none; transition: none; }
+	.reveal-card-face { transition: opacity 100ms linear; }
+	.reveal-card-item, .is-revealed .reveal-card-curtain { opacity: 0; }
+	.is-revealed .reveal-card-item { opacity: 1; }
+	.connection-result .tag-row, .connection-result blockquote,
+	.trade-reward img, .trade-reward-sparkle { animation: none; }
+}
