@@ -24,6 +24,8 @@ const makeApi = createCaravanApi as (options: { origin?: string; token?: string;
   session: (userId: string, options?: { signal?: AbortSignal }) => Promise<{ accessToken: string }>;
 };
 
+const BAG_REVEAL_LIMIT = 5;
+
 type DemoUserId = "u_buyer" | "u_seller";
 
 export function App() {
@@ -39,7 +41,23 @@ function DemoSession({ userId, onUserChange }: {
   const [screen, setScreen] = useState<Screen>("merchant");
   const [api, setApi] = useState<CaravanApi | null>(null);
   const [sessionError, setSessionError] = useState<string | null>(null);
-  const [revealedListings, setRevealedListings] = useState<ReadonlySet<string>>(() => new Set());
+  const revealStorageKey = `caravan:bag-reveals:${userId}`;
+  const [revealedListings, setRevealedListings] = useState<ReadonlySet<string>>(() => {
+    try {
+      const saved: unknown = JSON.parse(sessionStorage.getItem(revealStorageKey) ?? "[]");
+      return new Set(Array.isArray(saved) ? saved.filter((id) => typeof id === "string") : []);
+    } catch {
+      return new Set();
+    }
+  });
+
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(revealStorageKey, JSON.stringify([...revealedListings]));
+    } catch {
+      // Keep the reveal count in memory if session storage is unavailable.
+    }
+  }, [revealStorageKey, revealedListings]);
   const [selectedListing, setSelectedListing] = useState<Listing | null>(null);
   const [user, setUser] = useState<User | null>(null);
   const [completedTrade, setCompletedTrade] = useState<TradeCompletion | null>(null);
@@ -146,7 +164,10 @@ function DemoSession({ userId, onUserChange }: {
             sessionError={sessionError}
             onRetrySession={retrySession}
             revealedListings={revealedListings}
-            onRevealItem={(id) => setRevealedListings((current) => new Set([...current, id]))}
+            remainingReveals={Math.max(0, BAG_REVEAL_LIMIT - revealedListings.size)}
+            onRevealItem={(id) => setRevealedListings((current) =>
+              current.has(id) || current.size >= BAG_REVEAL_LIMIT ? current : new Set([...current, id])
+            )}
             onSelectItem={openDetail}
           />
         )}
