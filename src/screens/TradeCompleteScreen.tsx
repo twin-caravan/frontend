@@ -36,9 +36,24 @@ export function TradeCompleteScreen({ apiOrigin, api, onAccountRefresh, listing,
         </div>
         <p className="eyebrow">{trade.mode === "PURCHASE" ? "구매 완료" : "교환 완료"}</p>
         <h1>새로운 이야기가 시작됐어!</h1>
-        <p><strong>{listing.item.name} {trade.receivedQuantity}개</strong>를 받았어요.</p>
+        {trade.mode === "EXCHANGE" ? (
+          <dl className="exchange-receipt">
+            <div>
+              <dt>내가 받은 물건</dt>
+              <dd>{listing.item.name} {trade.receivedQuantity}개</dd>
+            </div>
+            <div>
+              <dt>이전 주인이 받은 물건</dt>
+              {trade.sentItems.map(({ itemId, quantity }) => (
+                <dd key={itemId}>{sentItemName ?? itemId} {quantity}개</dd>
+              ))}
+            </div>
+          </dl>
+        ) : (
+          <p><strong>{listing.item.name} {trade.receivedQuantity}개</strong>를 받았어요.</p>
+        )}
         <div className="completion-summary">
-          {trade.mode === "PURCHASE" ? <span>{trade.paidCoins.toLocaleString("ko-KR")} 데모 재화 사용</span> : <span>{sentItemName ?? trade.sentItems[0]?.itemId} {trade.sentItems[0]?.quantity}개 전달</span>}
+          {trade.mode === "PURCHASE" && <span>{trade.paidCoins.toLocaleString("ko-KR")} 데모 재화 사용</span>}
           <small>{new Date(trade.createdAt).toLocaleString("ko-KR")}</small>
         </div>
         {refreshError && (
