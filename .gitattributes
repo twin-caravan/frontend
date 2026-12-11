@@ -1,0 +1,5 @@
+# Include the TypeScript application and exclude standalone examples and test tooling.
+src/**/*.ts linguist-language=TypeScript linguist-detectable=true
+src/**/*.tsx linguist-language=TypeScript linguist-detectable=true
+demo/** linguist-documentation=true
+tests/** linguist-detectable=false
