@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 
 import type { CaravanApi, InventoryEntry } from "../types/marketplace";
+import { isAbortError, marketplaceErrorMessage } from "../utils/api-errors";
 
 type Props = { api: CaravanApi | null; apiOrigin: string; sessionError: string | null; selectedItemId: string | null; onRetrySession: () => void; onSelectItem: (entry: InventoryEntry | null) => void; onStartRegistration: () => void; onOpenHistory: () => void };
 
@@ -16,8 +17,8 @@ export function WardrobeScreen({ api, apiOrigin, sessionError, selectedItemId, o
     setLoading(true);
     setError(null);
     api.inventory({ signal: controller.signal }).then(setInventory).catch((reason: unknown) => {
-      if (reason instanceof DOMException && reason.name === "AbortError") return;
-      setError(reason instanceof Error ? reason.message : "옷장을 불러오지 못했어요.");
+      if (isAbortError(reason)) return;
+      setError(marketplaceErrorMessage(reason, "옷장을 불러오지 못했어요."));
     }).finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
   }, [api, reloadKey]);
@@ -58,5 +59,5 @@ export function WardrobeScreen({ api, apiOrigin, sessionError, selectedItemId, o
 }
 
 function WardrobeStatus({ title, description, busy = false, onRetry }: { title: string; description?: string; busy?: boolean; onRetry?: () => void }) {
-  return <div className="surface-card status-card" role={onRetry ? "alert" : "status"}>{busy && <span className="spinner" aria-hidden="true" />}<h2>{title}</h2>{description && <p>{description}</p>}{onRetry && <button className="primary-button" type="button" onClick={onRetry}>다시 시도</button>}</div>;
+  return <div className="surface-card status-card" role={onRetry ? "alert" : "status"} aria-live="polite">{busy && <span className="spinner" aria-hidden="true" />}<h2>{title}</h2>{description && <p>{description}</p>}{onRetry && <button className="primary-button" type="button" onClick={onRetry}>다시 시도</button>}</div>;
 }

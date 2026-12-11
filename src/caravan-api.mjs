@@ -2,6 +2,7 @@
 export function createCaravanApi({
   origin = "http://127.0.0.1:8080",
   token,
+  onUnauthorized,
 } = {}) {
   async function request(path, { method = "GET", body, key, signal } = {}) {
     const headers = new Headers();
@@ -20,6 +21,7 @@ export function createCaravanApi({
         signal?.throwIfAborted();
         return null;
       });
+      if (response.status === 401) onUnauthorized?.();
       throw Object.assign(new Error(data?.error?.message ?? "API 요청 실패"), {
         status: response.status,
         code: data?.error?.code,

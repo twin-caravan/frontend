@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 
 import type { CaravanApi, Item, Listing, Trade } from "../types/marketplace";
+import { isAbortError, marketplaceErrorMessage } from "../utils/api-errors";
 
 type PageState<T> = { items: T[]; nextCursor: string | null; loading: boolean; loadingMore: boolean; error: string | null };
 const emptyPage = <T,>(): PageState<T> => ({ items: [], nextCursor: null, loading: true, loadingMore: false, error: null });
@@ -24,7 +25,7 @@ export function ActivityHistoryScreen({ api, apiOrigin, onSelectListing, onRetur
     const controller = new AbortController();
     setTrades((state) => ({ ...state, loading: true, error: null }));
     api.trades({ limit: 10, signal: controller.signal }).then((page) => setTrades({ items: page.items, nextCursor: page.nextCursor, loading: false, loadingMore: false, error: null })).catch((reason: unknown) => {
-      if (!isAbort(reason)) setTrades((state) => ({ ...state, loading: false, error: messageOf(reason, "거래 내역을 불러오지 못했어요.") }));
+      if (!isAbortError(reason)) setTrades((state) => ({ ...state, loading: false, error: marketplaceErrorMessage(reason, "거래 내역을 불러오지 못했어요.") }));
     });
     return () => controller.abort();
   }, [api, tradesReloadKey]);
@@ -33,7 +34,7 @@ export function ActivityHistoryScreen({ api, apiOrigin, onSelectListing, onRetur
     const controller = new AbortController();
     setListings((state) => ({ ...state, loading: true, error: null }));
     api.myListings({ limit: 10, signal: controller.signal }).then((page) => setListings({ items: page.items, nextCursor: page.nextCursor, loading: false, loadingMore: false, error: null })).catch((reason: unknown) => {
-      if (!isAbort(reason)) setListings((state) => ({ ...state, loading: false, error: messageOf(reason, "등록품을 불러오지 못했어요.") }));
+      if (!isAbortError(reason)) setListings((state) => ({ ...state, loading: false, error: marketplaceErrorMessage(reason, "등록품을 불러오지 못했어요.") }));
     });
     return () => controller.abort();
   }, [api, listingsReloadKey]);
@@ -46,7 +47,7 @@ export function ActivityHistoryScreen({ api, apiOrigin, onSelectListing, onRetur
     try {
       const page = await api.trades({ cursor: trades.nextCursor, limit: 10 });
       setTrades((state) => ({ ...state, items: mergeById(state.items, page.items), nextCursor: page.nextCursor, loadingMore: false }));
-    } catch (reason: unknown) { setTrades((state) => ({ ...state, loadingMore: false, error: messageOf(reason, "추가 거래 내역을 불러오지 못했어요.") })); }
+    } catch (reason: unknown) { setTrades((state) => ({ ...state, loadingMore: false, error: marketplaceErrorMessage(reason, "추가 거래 내역을 불러오지 못했어요.") })); }
   };
 
   const loadMoreListings = async () => {
@@ -55,7 +56,7 @@ export function ActivityHistoryScreen({ api, apiOrigin, onSelectListing, onRetur
     try {
       const page = await api.myListings({ cursor: listings.nextCursor, limit: 10 });
       setListings((state) => ({ ...state, items: mergeById(state.items, page.items), nextCursor: page.nextCursor, loadingMore: false }));
-    } catch (reason: unknown) { setListings((state) => ({ ...state, loadingMore: false, error: messageOf(reason, "추가 등록품을 불러오지 못했어요.") })); }
+    } catch (reason: unknown) { setListings((state) => ({ ...state, loadingMore: false, error: marketplaceErrorMessage(reason, "추가 등록품을 불러오지 못했어요.") })); }
   };
 
   return (
@@ -74,7 +75,7 @@ export function ActivityHistoryScreen({ api, apiOrigin, onSelectListing, onRetur
 }
 
 function ActivitySection<T>({ title, state, emptyText, onRetry, onMore, children }: { title: string; state: PageState<T>; emptyText: string; onRetry: () => void; onMore: () => void; children: ReactNode }) {
-  return <section className="activity-section"><h2>{title}</h2>{state.loading && <div className="activity-inline-state"><span className="spinner" /><span>불러오는 중…</span></div>}{!state.loading && state.error && state.items.length === 0 && <div className="activity-inline-state error"><span>{state.error}</span><button type="button" onClick={onRetry}>다시 시도</button></div>}{!state.loading && !state.error && state.items.length === 0 && <p className="activity-empty">{emptyText}</p>}{state.items.length > 0 && children}{state.error && state.items.length > 0 && <div className="activity-inline-state error"><span>{state.error}</span><button type="button" onClick={onMore}>다시 시도</button></div>}{state.nextCursor && <button className="activity-more-link" type="button" onClick={onMore} disabled={state.loadingMore}>{state.loadingMore ? "불러오는 중…" : "더 보기"}</button>}</section>;
+  return <section className="activity-section"><h2>{title}</h2>{state.loading && <div className="activity-inline-state" role="status" aria-live="polite"><span className="spinner" /><span>불러오는 중…</span></div>}{!state.loading && state.error && state.items.length === 0 && <div className="activity-inline-state error" role="alert"><span>{state.error}</span><button type="button" onClick={onRetry}>다시 시도</button></div>}{!state.loading && !state.error && state.items.length === 0 && <p className="activity-empty">{emptyText}</p>}{state.items.length > 0 && children}{state.error && state.items.length > 0 && <div className="activity-inline-state error" role="alert"><span>{state.error}</span><button type="button" onClick={onMore}>다시 시도</button></div>}{state.nextCursor && <button className="activity-more-link" type="button" onClick={onMore} disabled={state.loadingMore}>{state.loadingMore ? "불러오는 중…" : "더 보기"}</button>}</section>;
 }
 
 function TradeCard({ trade, itemMap, apiOrigin }: { trade: Trade; itemMap: Map<string, Item>; apiOrigin: string }) { const received = itemMap.get(trade.receivedItemId); const sent = trade.sentItems[0] ? itemMap.get(trade.sentItems[0].itemId) : null; return <article className="surface-card activity-card"><div className="activity-card-head"><span className={`activity-badge ${trade.mode.toLowerCase()}`}>{trade.mode === "PURCHASE" ? "구매" : "교환"}</span><time>{formatDate(trade.createdAt)}</time></div><div className="activity-item">{received?.imageUrl ? <img src={new URL(received.imageUrl, apiOrigin).href} alt="" /> : <span className="activity-placeholder">🎁</span>}<div><strong>{received?.name ?? trade.receivedItemId} {trade.receivedQuantity}개</strong><small>{trade.mode === "PURCHASE" ? `${trade.paidCoins.toLocaleString("ko-KR")} 데모 재화 사용` : `${sent?.name ?? trade.sentItems[0]?.itemId} ${trade.sentItems[0]?.quantity}개 전달`}</small></div></div></article>; }
@@ -82,5 +83,3 @@ function ListingCard({ listing, apiOrigin, onSelect }: { listing: Listing; apiOr
 function mergeById<T extends { id: string }>(current: T[], next: T[]) { const map = new Map(current.map((item) => [item.id, item])); next.forEach((item) => map.set(item.id, item)); return [...map.values()]; }
 function statusLabel(status: Listing["status"]) { return ({ DRAFT: "작성 중", ACTIVE: "판매 중", SOLD: "거래 완료", CANCELLED: "등록 취소", EXPIRED: "기간 만료" } as Record<Listing["status"], string>)[status]; }
 function formatDate(value: string) { return new Date(value).toLocaleString("ko-KR", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }); }
-function isAbort(reason: unknown) { return reason instanceof DOMException && reason.name === "AbortError"; }
-function messageOf(reason: unknown, fallback: string) { return reason instanceof Error ? reason.message : fallback; }

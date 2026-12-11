@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 
 import { Tag } from "../components/Tag";
 import type { CaravanApi, Listing } from "../types/marketplace";
+import { isAbortError, marketplaceErrorMessage, needsLatestListing } from "../utils/api-errors";
 
 type Action = "withdraw" | "withdraw-story";
 type Props = { api: CaravanApi; apiOrigin: string; initialListing: Listing; onChange: (listing: Listing) => void; onReturn: () => void };
@@ -24,8 +25,8 @@ export function ListingManagementScreen({ api, apiOrigin, initialListing, onChan
       setListing(result);
       onChange(result);
     }).catch((reason: unknown) => {
-      if (reason instanceof DOMException && reason.name === "AbortError") return;
-      setLoadError(messageOf(reason, "상품의 최신 상태를 불러오지 못했어요."));
+      if (isAbortError(reason)) return;
+      setLoadError(marketplaceErrorMessage(reason, "상품의 최신 상태를 불러오지 못했어요."));
     }).finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
   }, [api, initialListing.id, reloadKey]);
@@ -48,7 +49,8 @@ export function ListingManagementScreen({ api, apiOrigin, initialListing, onChan
       setSuccessMessage(action === "withdraw" ? "등록을 취소하고 예약 수량을 해제했어요." : "소개와 아바타 공개를 철회했어요.");
       setAction(null);
     } catch (reason: unknown) {
-      setActionError(managementErrorMessage(reason));
+      setActionError(marketplaceErrorMessage(reason, "요청을 처리하지 못했어요. 최신 상태를 확인해 주세요."));
+      if (needsLatestListing(reason)) setReloadKey((key) => key + 1);
     } finally {
       setSubmitting(false);
     }
@@ -98,5 +100,3 @@ export function ListingManagementScreen({ api, apiOrigin, initialListing, onChan
 function ManagementStatus({ title, description, busy = false, onRetry }: { title: string; description?: string; busy?: boolean; onRetry?: () => void }) { return <section className="screen centered-screen"><div className="surface-card status-card">{busy && <span className="spinner" />}<h2>{title}</h2>{description && <p>{description}</p>}{onRetry && <button className="primary-button" type="button" onClick={onRetry}>다시 시도</button>}</div></section>; }
 function statusLabel(status: Listing["status"]) { return ({ DRAFT: "작성 중", ACTIVE: "판매 중", SOLD: "거래 완료", CANCELLED: "등록 취소", EXPIRED: "기간 만료" } as Record<Listing["status"], string>)[status]; }
 function formatDate(value: string) { return new Date(value).toLocaleDateString("ko-KR"); }
-function messageOf(reason: unknown, fallback: string) { return reason instanceof Error ? reason.message : fallback; }
-function managementErrorMessage(reason: unknown) { const code = typeof reason === "object" && reason !== null && "code" in reason ? String(reason.code) : null; const messages: Record<string, string> = { STALE_REVISION: "다른 작업으로 상품 정보가 변경됐어요.", INVALID_STATE: "현재 상품 상태에서는 이 작업을 할 수 없어요.", UNAUTHENTICATED: "세션이 만료됐어요. 화면을 새로고침해 주세요." }; return (code && messages[code]) || messageOf(reason, "요청을 처리하지 못했어요. 최신 상태를 확인해 주세요."); }

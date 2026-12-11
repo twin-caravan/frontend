@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 
 import { ItemCard } from '../components/ItemCard';
 import type { CaravanApi, Listing } from '../types/marketplace';
+import { isAbortError, marketplaceErrorMessage } from '../utils/api-errors';
 
 type MerchantBagScreenProps = {
 	api: CaravanApi | null;
@@ -32,16 +33,8 @@ export function MerchantBagScreen({
 		api.listings({ limit: 20, signal: controller.signal })
 			.then(({ items }) => setListings(items))
 			.catch((reason: unknown) => {
-				if (
-					reason instanceof DOMException &&
-					reason.name === 'AbortError'
-				)
-					return;
-				setError(
-					reason instanceof Error
-						? reason.message
-						: '상품을 불러오지 못했어요.'
-				);
+				if (isAbortError(reason)) return;
+				setError(marketplaceErrorMessage(reason, '상품을 불러오지 못했어요.'));
 			})
 			.finally(() => {
 				if (!controller.signal.aborted) setLoading(false);

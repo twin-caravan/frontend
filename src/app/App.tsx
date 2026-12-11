@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { AppHeader } from "../components/AppHeader";
 import { ActivityHistoryScreen } from "../screens/ActivityHistoryScreen";
@@ -16,9 +16,10 @@ import { TradeConfirmScreen, type TradeCompletion } from "../screens/TradeConfir
 import { WardrobeScreen } from "../screens/WardrobeScreen";
 import type { CaravanApi, InventoryEntry, Listing, TradeMode, User } from "../types/marketplace";
 import type { Screen } from "../types/navigation";
+import { isAbortError, marketplaceErrorMessage } from "../utils/api-errors";
 
 const API_ORIGIN = import.meta.env.VITE_API_ORIGIN ?? "http://127.0.0.1:8080";
-const makeApi = createCaravanApi as (options: { origin?: string; token?: string }) => CaravanApi & {
+const makeApi = createCaravanApi as (options: { origin?: string; token?: string; onUnauthorized?: () => void }) => CaravanApi & {
   session: (userId: string, options?: { signal?: AbortSignal }) => Promise<{ accessToken: string }>;
 };
 
@@ -34,6 +35,12 @@ export function App() {
   const [registrationResult, setRegistrationResult] = useState<RegistrationResult | null>(null);
   const [selectedManagedListing, setSelectedManagedListing] = useState<Listing | null>(null);
   const [sessionKey, setSessionKey] = useState(0);
+  const sessionRefreshInFlight = useRef(false);
+  const retrySession = useCallback(() => {
+    if (sessionRefreshInFlight.current) return;
+    sessionRefreshInFlight.current = true;
+    setSessionKey((key) => key + 1);
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -43,19 +50,19 @@ export function App() {
       .session("u_buyer", { signal: controller.signal })
       .then(({ accessToken }: { accessToken: string }) => {
         if (!controller.signal.aborted) {
-          const nextApi = makeApi({ origin: API_ORIGIN, token: accessToken });
+          sessionRefreshInFlight.current = false;
+          const nextApi = makeApi({ origin: API_ORIGIN, token: accessToken, onUnauthorized: retrySession });
           setApi(nextApi);
           nextApi.me().then(setUser).catch(() => undefined);
         }
       })
       .catch((reason: unknown) => {
-        if (reason instanceof DOMException && reason.name === "AbortError") return;
-        setSessionError(reason instanceof Error ? reason.message : "상인에게 연결하지 못했어요.");
+        if (isAbortError(reason)) return;
+        sessionRefreshInFlight.current = false;
+        setSessionError(marketplaceErrorMessage(reason, "상인에게 연결하지 못했어요."));
       });
     return () => controller.abort();
-  }, [sessionKey]);
-
-  const retrySession = useCallback(() => setSessionKey((key) => key + 1), []);
+  }, [retrySession, sessionKey]);
   const openDetail = (listing: Listing) => {
     setSelectedListing(listing);
     setCompletedTrade(null);

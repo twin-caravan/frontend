@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { Tag } from "../components/Tag";
+import { GenerationFallbackNotice } from "../components/GenerationFallbackNotice";
 import type {
   CaravanApi,
   ConnectionResponse,
@@ -8,6 +9,7 @@ import type {
   Outfit,
   OutfitAnalysis,
 } from "../types/marketplace";
+import { isAbortError, marketplaceErrorMessage } from "../utils/api-errors";
 
 type ConnectionMessageScreenProps = {
   api: CaravanApi;
@@ -42,7 +44,7 @@ export function ConnectionMessageScreen({ api, apiOrigin, listing, onContinue }:
       })
       .catch((reason: unknown) => {
         if (isAbortError(reason)) return;
-        setOutfitsError(messageOf(reason, "코디를 불러오지 못했어요."));
+        setOutfitsError(marketplaceErrorMessage(reason, "코디를 불러오지 못했어요."));
       })
       .finally(() => {
         if (!controller.signal.aborted) setOutfitsLoading(false);
@@ -79,7 +81,7 @@ export function ConnectionMessageScreen({ api, apiOrigin, listing, onContinue }:
       })
       .catch((reason: unknown) => {
         if (isAbortError(reason)) return;
-        setConnectionError(messageOf(reason, "취향 연결 멘트를 만들지 못했어요."));
+        setConnectionError(marketplaceErrorMessage(reason, "취향 연결 멘트를 만들지 못했어요."));
       })
       .finally(() => {
         if (!controller.signal.aborted) setConnecting(false);
@@ -162,7 +164,7 @@ export function ConnectionMessageScreen({ api, apiOrigin, listing, onContinue }:
           </div>
           <blockquote>“{connection.connection}”</blockquote>
           {connection.generationMode === "TEMPLATE" && (
-            <small className="fallback-notice">현재는 준비된 안내 멘트로 보여드리고 있어요.</small>
+            <GenerationFallbackNotice />
           )}
         </article>
       )}
@@ -188,12 +190,4 @@ function ConnectionStatus({ title, description, busy = false, onRetry }: { title
       {onRetry && <button className="secondary-button" type="button" onClick={onRetry}>다시 시도</button>}
     </div>
   );
-}
-
-function isAbortError(reason: unknown) {
-  return reason instanceof DOMException && reason.name === "AbortError";
-}
-
-function messageOf(reason: unknown, fallback: string) {
-  return reason instanceof Error ? reason.message : fallback;
 }
