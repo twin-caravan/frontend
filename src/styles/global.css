@@ -1159,3 +1159,18 @@ button {
 	78% { transform: translateY(2px); }
 	100% { transform: translateY(0); }
 }
+
+.bag-reveal-count {
+	display: inline-block;
+	margin: 0;
+	padding: 6px 12px;
+	border-radius: 999px;
+	background: #efdefb;
+	color: #603681;
+	font-weight: 750;
+}
+.reveal-card:disabled .reveal-card-curtain {
+	background: #efe7f4;
+	color: #6d6077;
+}
+.reveal-card:disabled .reveal-card-seal { background: #8b789a; }

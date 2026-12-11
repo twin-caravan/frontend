@@ -1,5 +1,8 @@
 const illustratedItems: Readonly<Record<string, string>> = {
   hat: "/images/items/star-ribbon-hat.png",
+  dusk_hat: "/images/items/star-ribbon-hat.png",
+  twilight_hat: "/images/items/star-ribbon-hat.png",
+  frost_pin: "/images/items/silver-star-brooch.png",
   brooch: "/images/items/silver-star-brooch.png",
 };
 

@@ -9,6 +9,7 @@ type MerchantBagScreenProps = {
 	apiOrigin: string;
 	sessionError: string | null;
 	onRetrySession: () => void;
+	remainingReveals: number;
 	revealedListings: ReadonlySet<string>;
 	onRevealItem: (id: string) => void;
 	onSelectItem: (listing: Listing) => void;
@@ -19,6 +20,7 @@ export function MerchantBagScreen({
 	apiOrigin,
 	sessionError,
 	onRetrySession,
+	remainingReveals,
 	revealedListings,
 	onRevealItem,
 	onSelectItem
@@ -93,6 +95,11 @@ export function MerchantBagScreen({
 		<section className="screen">
 			<div className="surface-card">
 				<h2>루미의 한마디</h2>
+				<p className="bag-reveal-count" role="status">
+					{remainingReveals > 0
+						? `남은 열기 기회 ${remainingReveals}회`
+						: '열기 기회를 모두 썼어요. 이미 연 물건은 다시 볼 수 있어요.'}
+				</p>
 				<p>
 					각기 다른 여행자의 취향을 가방에 담아왔어. 마음이 닿는
 					물건을 골라봐.
@@ -135,6 +142,7 @@ export function MerchantBagScreen({
 							key={listing.id}
 							listing={listing}
 							revealed={revealedListings.has(listing.id)}
+							locked={remainingReveals === 0 && !revealedListings.has(listing.id)}
 							onReveal={() => onRevealItem(listing.id)}
 							onSelect={() => onSelectItem(listing)}
 						/>
