@@ -6,7 +6,11 @@ const illustratedItems: Readonly<Record<string, string>> = {
   brooch: "/images/items/silver-star-brooch.png",
 };
 
-export function itemArtUrl(item: { id: string; imageUrl: string | null }, apiOrigin: string) {
-  if (Object.hasOwn(illustratedItems, item.id)) return illustratedItems[item.id];
+export function itemArtUrl(
+  item: { id: string; imageUrl: string | null },
+  apiOrigin: string,
+) {
+  if (Object.hasOwn(illustratedItems, item.id))
+    return illustratedItems[item.id];
   return item.imageUrl ? new URL(item.imageUrl, apiOrigin).href : null;
 }
