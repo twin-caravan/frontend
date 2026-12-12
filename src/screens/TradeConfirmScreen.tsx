@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { SegmentedTabs } from "../components/SegmentedTabs";
 import type { CaravanApi, Item, InventoryEntry, Listing, Trade, TradeMode, User } from "../types/marketplace";
 import { apiErrorCode, isAbortError, marketplaceErrorMessage } from "../utils/api-errors";
+import { createIdempotencyKey } from "../utils/idempotency-key";
 
 export type TradeCompletion = { trade: Trade; listing: Listing; sentItem: Item | null };
 
@@ -20,7 +21,8 @@ export function TradeConfirmScreen({ api, apiOrigin, initialMode, listing, onBac
   const [accountReloadKey, setAccountReloadKey] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [tradeError, setTradeError] = useState<string | null>(null);
-  const idempotencyKey = useRef(crypto.randomUUID());
+  // One key per listing and mode, so a retry after a lost response is not charged twice.
+  const idempotencyKey = useRef<string | null>(null);
   const requestInFlight = useRef(false);
 
   useEffect(() => {
@@ -45,7 +47,7 @@ export function TradeConfirmScreen({ api, apiOrigin, initialMode, listing, onBac
   const canExchange = listing.exchangeCondition !== null && availableExchangeQuantity >= listing.exchangeCondition.quantity;
 
   useEffect(() => {
-    idempotencyKey.current = crypto.randomUUID();
+    idempotencyKey.current = null;
     setAgreed(false);
     setTradeError(null);
   }, [listing.id, mode]);
@@ -56,6 +58,7 @@ export function TradeConfirmScreen({ api, apiOrigin, initialMode, listing, onBac
     setSubmitting(true);
     setTradeError(null);
     try {
+      idempotencyKey.current ??= createIdempotencyKey();
       const trade = await api.trade({ listingId: listing.id, mode }, idempotencyKey.current);
       onComplete({ trade, listing, sentItem: mode === "EXCHANGE" ? exchangeEntry?.item ?? null : null });
     } catch (reason: unknown) {

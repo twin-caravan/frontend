@@ -1,4 +1,5 @@
 import { createCaravanApi } from "../src/caravan-api.ts";
+import { createIdempotencyKey } from "../src/utils/idempotency-key.ts";
 
 const element = (id) => document.getElementById(id);
 const show = (id, visible) => (element(id).hidden = !visible);
@@ -100,7 +101,8 @@ async function openDetail(id) {
 function confirmTrade(mode) {
   if (element("commit").disabled) return;
   const selection = `${selected.id}:${mode}`;
-  if (!tradeKeys.has(selection)) tradeKeys.set(selection, crypto.randomUUID());
+  if (!tradeKeys.has(selection))
+    tradeKeys.set(selection, createIdempotencyKey());
   pendingTrade = { mode, key: tradeKeys.get(selection) };
   const condition = selected.exchangeCondition;
   const cost =
