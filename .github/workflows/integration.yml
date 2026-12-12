@@ -33,8 +33,11 @@ jobs:
         working-directory: frontend
       - run: npm run build
         working-directory: frontend
-      - run: node tests/idempotency-key.mjs
+      - run: npm run lint
+        working-directory: frontend
+      - run: npm run format:check
+        working-directory: frontend
+      - run: npm test
         working-directory: frontend
       - run: python -m pip install -r backend/requirements.txt -r ai/requirements.txt
-      - run: npx --yes prettier@3.6.2 --check frontend/src/caravan-api.ts frontend/tests/*.mjs frontend/demo/*
       - run: CARAVAN_PYTHON="$(command -v python)" bash frontend/tests/run-integration.sh

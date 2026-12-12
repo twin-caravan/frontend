@@ -6,7 +6,12 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "lint": "oxlint",
+    "format": "prettier --write src tests demo vite.config.ts",
+    "format:check": "prettier --check src tests demo vite.config.ts",
+    "test": "node tests/idempotency-key.mjs",
+    "test:integration": "bash tests/run-integration.sh"
   },
   "engines": {
     "node": ">=22.18"
@@ -19,6 +24,8 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
+    "oxlint": "1.97.0",
+    "prettier": "3.6.2",
     "typescript": "~7.0.2",
     "vite": "^8.4.2"
   }

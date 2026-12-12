@@ -47,5 +47,7 @@ npm run dev -- --strictPort
 ## 검증
 
 - `npm run build` — TypeScript strict 검사와 프로덕션 빌드
+- `npm run lint` · `npm run format:check` — oxlint 검사(React 훅 의존성 포함)와 Prettier 형식 검사. `npm run format`으로 형식을 맞춰요.
+- `npm test` — 서버 없이 실행하는 단위 테스트
 - `bash tests/run-integration.sh` — 임시 DB와 템플릿 AI를 사용한 API 연동 검사. 로컬 8080·8001 포트를 사용해요.
 - `/demo/` — Vite에서 확인할 수 있는 별도 API 예제
